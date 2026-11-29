@@ -51,7 +51,7 @@ var
 
 function ParseHexValue(const S: string): DWORD;
 begin
-  Result := StrToInt('$' + S);
+  Result := StrToUInt('$' + S);
 end;
 
 procedure ParseMapFile;
