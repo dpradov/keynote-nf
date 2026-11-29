@@ -588,17 +588,130 @@ begin
 end;
 
 
+function CheckFileIsLocked(const FN, tempFN: string; KntFile: TKntFile): boolean;
+var
+   AuxBool: boolean;
+begin
+   Result:= False;
+   if App.FileIsLockedByOtherUser(FN) then begin
+      App.ReportLockedFile(FN, False, AuxBool, GetRS(sFileM88));
+      KntFile.ReadOnly := True;
+      Result:= True;
+   end
+end;
+
+
+//------ RenameTempFile ------------------------------------------------
+
+function RenameTempFile (const tempFN, FN: string; KntFile: TKntFile; SavingToSameFile: boolean): boolean;
+var
+   Str: string;
+begin
+   Result:= True;
+   if not MoveFileExW_n (tempFN, FN, 5) then begin
+      if CheckFileIsLocked(FN, tempFN, KntFile) then
+         Result:= False
+
+      else begin
+         Str:= GetRS(sFileM25);
+         if SavingToSameFile then
+            Str:= Str + GetRS(sFileMInfSaving);
+         raise EKeyKntFileError.CreateFmt(Str, ['"' + FN + '"', GetLastError, tempFN, KeyOptions.BackupDir]);
+      end;
+
+   end;
+end;
+
+
+//------ DoReplaceFile ------------------------------------------------
+
+function DoReplaceFile (const FN, TmpFN, BakFN: string; KntFile: TKntFile; SavingToSameFile: boolean) : boolean;
+var
+  LastError: Cardinal;
+  Tries: integer;
+  DoRenameTempFile: boolean;
+  pBackup: PChar;
+begin
+  {
+   Use FN as a backup file (BakFN) and replace the original (FN) with the newly saved file (TmpFN).
+   Attempt to perform this atomically using ReplaceFile to prevent programs like Dropbox from detecting the "gap"
+   left by FN during the renaming process. If an atomic operation is not possible, copy FN to BakFN, then move TmpFN
+   to the location of FN, effectively replacing it.
+
+   The approach uses ReplaceFile:
+   ReplaceFile allows the existing file to be replaced as part of a single atomic operation.
+   Calling ReplaceFile(FN, TmpFN, BakFN, ...) with the third parameter specified performs the following in one step:
+   it renames the original file to BakFN and places TmpFN in the location of FN. In other words, the backup is created
+   without needing to copy the file, and FN is never absent in a way that can be observed (the replacement is atomic at
+   the file-system level). However, this requires:
+    - BakFN and FN must reside on the same volume, as the operation is carried out via renaming.
+    - TmpFN must also reside on the same volume as FN.
+
+    If the backup folder or TmpFN are on a different disk, the operation will fail.
+
+   This does not entirely guarantee that Dropbox will remain indifferent, as the renaming of the original file to BakFN
+   still constitutes an event. If BakFN is located within a synchronized folder, Dropbox will perceive it as a new file
+   (and upload it). If it is located outside the synchronized folder, the event is registered as "this file has disappeared",
+   but since this occurs within the same transaction as the appearance of the new file, it generally does not trigger any 
+   alerts (this is how applications like Microsoft Word and other editors handle such operations).
+
+   The following errors and resulting states may occur:
+    ERROR_UNABLE_TO_REMOVE_REPLACED  (1175):   No changes occur; FN and TmpFN retain their original names.
+    ERROR_UNABLE_TO_MOVE_REPLACEMENT (1176):   When BakFN is specified, both files retain their original names. 
+                                               Without BakFN, the original no longer exists, and the replacement remains under its temporary name.
+    ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 (1177)  Intermediate state: the original has already been renamed to BakFN, 
+                                               but TmpFN failed to take the place of FN. In other words, FN does not exist.
+}
+
+  if BakFN = '' then
+    pBackup := nil
+  else
+    pBackup := PChar(BakFN);
+
+  Result:= True;
+
+  if not ReplaceFile(PChar(FN), PChar(TmpFN), pBackup, REPLACEFILE_IGNORE_MERGE_ERRORS, nil, nil) then begin
+     Result:= False;
+     DoRenameTempFile:= False;
+
+     LastError := GetLastError;
+     if (not FileExists(FN)) and FileExists(TmpFN) then begin
+        // case 1177: FN was renamed to BakFN (backup done), or 1176 without BackupFN
+        // Retry renaming from TmpFN to FN
+        DoRenameTempFile:= True;
+     end
+     else begin
+        // FN intact -> retry using MoveFileEx and CopyFile
+        if not CheckFileIsLocked(FN, TmpFN, KntFile) then begin
+           if CopyFile_n (FN, BakFN, 3) then    // Backup done
+              DoRenameTempFile:= True
+           else begin
+              if (pBackup = nil) or (App.DoMessageBox(Format(GetRS(sFileM21), [LastError, SysErrorMessage(LastError), tmpFN]), mtWarning, [mbYes,mbNo]) = mrYes) then
+                 DoRenameTempFile:= True;       // Save without creating a backup copy
+           end;
+        end;
+     end;
+
+     if DoRenameTempFile then
+        Result:= RenameTempFile(TmpFN, FN, KntFile, SavingToSameFile);
+  end;
+
+end;
+
+
 //------ DoBackup ------------------------------------------------
 
-{ Backup BEFORE save operation }
+{ Backup BEFORE save operation, THEN Replace FN with TmpFN }
 
-function DoBackup(const FN: string; var BakFN: string; var BakFolder: string;
-                  var SUCCESS: LongBool; var LastError: Integer): Boolean;
+function DoBackupAndReplace (const FN: string; const TmpFN: string; var BakFolder: string;
+                             var LastError: Integer; KntFile: TKntFile; SavingToSameFile: boolean): Boolean;
 var
+  BakFN: string;
   ext, bakFNfrom, bakFNto, bakFNday, FileName: string;
   DayBakFN, DayBakFN_Txt: string;
   myBackupLevel, bakindex : Integer;
   FirstSaveInDay: Boolean;
+  DoCreateBAKFile: Boolean;
 
 begin
 
@@ -614,18 +727,19 @@ begin
      montly or weekly backup. (A copy of the saved file was taken)
    }
 
-   Result := True;
+   Result := False;                                                            // Regardless of whether or not a backup copy is made, we must ultimately replace the original file (FN) with TmpFN
+   DoCreateBAKFile:= True;
 
    case GetDriveType(PChar(ExtractFileDrive(ActiveFile.FileName) + '\')) of
-     DRIVE_REMOVABLE: Result := (not KeyOptions.OpenFloppyReadOnly);
-     DRIVE_REMOTE:    Result := (not KeyOptions.OpenNetworkReadOnly);
+     DRIVE_REMOVABLE: DoCreateBAKFile := (not KeyOptions.OpenFloppyReadOnly);
+     DRIVE_REMOTE:    DoCreateBAKFile := (not KeyOptions.OpenNetworkReadOnly);
      0, 1,
      DRIVE_CDROM,
-     DRIVE_RAMDISK:   Result := false;
+     DRIVE_RAMDISK:   DoCreateBAKFile := false;
    end;
 
 
-   if Result then begin
+   if DoCreateBAKFile then begin
       FileName:= ExtractFilename(FN);
       ext:= ExtractFileExt(FN);
 
@@ -656,66 +770,72 @@ begin
       if not (KeyOptions.Backup or
              (KeyOptions.BackupRegularIntervals and FirstSaveInDay))
          or not FileExists(FN) then
-         Result := false;
-   end;
-
-   if not Result then begin      // Backup needs not be done
-      BakFN:= '';
-      Exit;                      // EXIT
+         DoCreateBAKFile := false;
    end;
 
 
-   // Backup must be done (if not already available)
-   //---------------------------
+   if DoCreateBAKFile then begin
 
-   // Backup already available?
-   BakFN:= ExistingBackup(bakFolder, fileName, GetFileDateStamp(FN), False);
+       // Backup must be done (if not already available)
+       //---------------------------
 
-   if BakFN <> '' then begin
-      SUCCESS:= True;
-      if KeyOptions.BackupRegularIntervals and FirstSaveInDay then begin
-         DeleteFile(PChar(DayBakFN));
-         TFile.WriteAllText(DayBakFN_Txt, Format(GetRS(sFileM78), [DateToStr(Date), BakFN]));
-      end;
-      Exit;                      // EXIT
-   end;
+       // Backup already available?
+       BakFN:= ExistingBackup(bakFolder, fileName, GetFileDateStamp(FN), False);
 
+       if BakFN <> '' then begin
+          if KeyOptions.BackupRegularIntervals and FirstSaveInDay then begin
+             DeleteFile(PChar(DayBakFN));
+             TFile.WriteAllText(DayBakFN_Txt, Format(GetRS(sFileM78), [DateToStr(Date), BakFN]));
+          end;
 
-   if KeyOptions.BackupRegularIntervals and FirstSaveInDay then
-      BakFN:= DayBakFN
-
-   else begin
-       // Necessarily KeyOptions.Backup must be True at this point
-
-       // Adjust how backup extension is added
-       bakFN := bakFolder + FileName;
-       if KeyOptions.BackupAppendExt then
-          bakFN := bakFN + KeyOptions.BackupExt
-       else
-          bakFN := ChangeFileExt(bakFN, KeyOptions.BackupExt);
-
-
-       myBackupLevel := KeyOptions.BackupLevel;
-       if ActiveFile.NoMultiBackup then
-          myBackupLevel := 1;
-
-       if myBackupLevel > 1 then begin
-         // recycle bak..bakN files, discarding the file
-         // with the highest number (up to .bak9)
-         for bakIndex := Pred(myBackupLevel) downto 1 do begin
-            bakFNfrom:= bakFN;
-            if bakIndex > 1 then
-               bakFNfrom := bakFN + IntToStr(bakIndex);
-            bakFNto := bakFN + IntToStr(Succ(bakIndex));
-            if FileExists(bakFNfrom) then
-                 MoveFileExW_n(bakFNfrom, bakFNto, 3);
-         end; // for
+          DoCreateBAKFile:= False;
        end;
    end;
 
-   SUCCESS := MoveFileExW_n(FN, BakFN, 3);
 
-   if SUCCESS then begin
+   if not DoCreateBAKFile then      // Backup needs not be done
+      BakFN:= ''
+
+   else begin
+
+       if KeyOptions.BackupRegularIntervals and FirstSaveInDay then
+          BakFN:= DayBakFN
+
+       else begin
+           // Necessarily KeyOptions.Backup must be True at this point
+
+           // Adjust how backup extension is added
+           bakFN := bakFolder + FileName;
+           if KeyOptions.BackupAppendExt then
+              bakFN := bakFN + KeyOptions.BackupExt
+           else
+              bakFN := ChangeFileExt(bakFN, KeyOptions.BackupExt);
+
+
+           myBackupLevel := KeyOptions.BackupLevel;
+           if ActiveFile.NoMultiBackup then
+              myBackupLevel := 1;
+
+           if myBackupLevel > 1 then begin
+             // recycle bak..bakN files, discarding the file
+             // with the highest number (up to .bak9)
+             for bakIndex := Pred(myBackupLevel) downto 1 do begin
+                bakFNfrom:= bakFN;
+                if bakIndex > 1 then
+                   bakFNfrom := bakFN + IntToStr(bakIndex);
+                bakFNto := bakFN + IntToStr(Succ(bakIndex));
+                if FileExists(bakFNfrom) then
+                     MoveFileExW_n(bakFNfrom, bakFNto, 3);
+             end; // for
+           end;
+       end;
+
+   end;
+
+   Result:= DoReplaceFile(FN, TmpFN, BakFN, KntFile, SavingToSameFile);
+
+
+   if Result and DoCreateBAKFile then begin
       if KeyOptions.BackupRegularIntervals and FirstSaveInDay then begin
 
          if KeyOptions.BackupDayLevel > 1 then begin
@@ -729,7 +849,7 @@ begin
                    MoveFileExW_n(bakFNfrom, bakFNto, 3);
              end;
              BakFNday:= BakFNday + '1' + ext;
-             SUCCESS:= MoveFileExW_n(bakFN, BakFNday, 3);                // Daily backup
+             MoveFileExW_n(bakFN, BakFNday, 3);                // Daily backup
              BakFN:= BakFNday;
          end;
          TFile.WriteAllText(DayBakFN_Txt, Format(GetRS(sFileM78), [DateToStr(Date), BakFN]));
@@ -740,7 +860,7 @@ begin
       bakFN:= '';
       LastError := GetLastError;
      {$IFDEF KNT_DEBUG}
-      Log.Add('Backup failed; code ' + IntToStr(LastError));
+      Log.Add('Backup and replace failed; code ' + IntToStr(LastError));
      {$ENDIF}
    end;
 end;
@@ -800,8 +920,7 @@ end;
 
 function KntFileSave(FN : string; ForceSave: boolean = false) : integer;
 var
-  ErrStr, ext, BakFN, BakFolder, FPath: string;
-  SUCCESS: LongBool;
+  ErrStr, ext, BakFolder, FPath: string;
   i, LastError: Integer;
   myFolder: TKntFolder;
   tempDirectory, tempFN : string;
@@ -810,28 +929,6 @@ var
   AuxBool: boolean;
   OriginalFN: string;
   OriginalLockStream, OriginalLckStream: TStream;
-
-  function RenameTempFile: boolean;
-  var
-     Str: string;
-  begin
-     Result:= True;
-     if not MoveFileExW_n (tempFN, FN, 5) then begin
-        Str:= GetRS(sFileM25);
-        if App.FileIsLockedByOtherUser(FN) then begin
-           App.ReportLockedFile(FN, False, AuxBool,
-                                Format(Str, ['', GetLastError, tempFN, KeyOptions.BackupDir]) + GetRS(sFileM88));
-           KntFile.ReadOnly := True;
-           Result:= False;
-        end
-        else begin
-           if OriginalFN = FN then
-              Str:= Str + GetRS(sFileMInfSaving);
-           raise EKeyKntFileError.CreateFmt(Str, ['"' + FN + '"', GetLastError, tempFN, KeyOptions.BackupDir]);
-        end;
-
-     end;
-  end;
 
 
 begin
@@ -854,7 +951,6 @@ begin
 
      ErrStr := '';
 
-     SUCCESS := LongBool(0);
      try
        try
          KntFile.IsBusy := true;
@@ -978,18 +1074,14 @@ begin
                // BACKUP (using previous file, before this saving) of the file
                App.UnlockFileTemporarily(FN);
 
-               if DoBackup(FN, BakFN, BakFolder, SUCCESS, LastError) then begin
-                  if not SUCCESS then begin
-                     if App.DoMessageBox(Format(GetRS(sFileM21), [LastError, SysErrorMessage(LastError), tempFN]), mtWarning, [mbYes,mbNo]) <> mrYes then begin
-                       Result := -2;
-                       Exit;
-                     end;
-                  end;
+               if not DoBackupAndReplace(FN, tempFN, BakFolder, LastError, KntFile, (OriginalFN = FN)) then begin
+                  Result := -2;
+                  Exit;
                end;
-               Log_StoreTick( 'After DoBackup', 1 );
-            end;
-
-            if not RenameTempFile then                 // Now rename the temp file to the actual KeyNote file name
+               Log_StoreTick( 'After DoBackupAndReplace', 1 );
+            end
+            else
+            if not RenameTempFile(tempFN, FN, KntFile, (OriginalFN = FN)) then                 // Rename the temp file to the actual KeyNote file name (OriginalFN <> FN)
                exit;
 
             if KeyOptions.LockOnOpening and not App.LockFile(FN, True, False, AuxBool) then

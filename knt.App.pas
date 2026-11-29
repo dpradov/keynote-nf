@@ -1403,6 +1403,7 @@ begin
    Result:= False;
    try
      FLockStream := TFileStream.Create(FN, fmOpenReadWrite or fmShareDenyWrite);
+     DeleteFile(FN + ext_LockFile);                          // Ensure that it is not an orphaned .lck file from a previous execution
      if not TFile.Exists(FN + ext_LockFile) then
         SaveLockInfo(FN);
      Result:= True;
@@ -1433,7 +1434,7 @@ var
   Msg, Info: string;
   User, Computer, FromInstant: string;
 begin
-  if OnlyIfFileExists and not TFile.Exists(FN) then
+  if OnlyIfFileExists and (not TFile.Exists(FN) or not FileIsLockedByOtherUser(FN) ) then
      exit;
 
   Strs:= TStringList.Create;
@@ -1513,7 +1514,7 @@ var
    AuxFN, Path: string;
    Released: boolean;
 begin
-   if not KeyOptions.LockOnOpening then exit;
+   //if not KeyOptions.LockOnOpening then exit;        // It was possible to change the configuration while the file was open and locked
 
    Released:= False;
    if FLockStream <> nil then begin
@@ -1547,9 +1548,14 @@ end;
 
 function TKntApp.FileIsLockedByOtherUser (FN: string): boolean;
 begin
+   Result:= False;
+   if Assigned(FLckStream) then
+      exit;
+
    Result:= True;
    FN:= FN + ext_LockFile;
    DeleteFile(FN);
+
    if not TFile.Exists(FN) then
       Result:= False;
 end;
