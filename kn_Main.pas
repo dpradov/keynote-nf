@@ -4669,11 +4669,13 @@ end;
 
 procedure TForm_Main.MMTreeFullCollapseClick(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.FullCollapse;
 end;
 
 procedure TForm_Main.MMTreeFullExpandClick(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.FullExpand;
 end;
 
@@ -5324,6 +5326,8 @@ procedure TForm_Main.MMInsertURLClick(Sender: TObject);
 var
   URL, TextURL: string;
 begin
+  if ActiveEditor = nil then exit;
+
   TextURL:= Trim(ActiveEditor.SelVisibleText);
   if TextURL <> '' then
      URL:= GetURLfromClipboard;
@@ -5539,6 +5543,7 @@ end;
 
 procedure TForm_Main.MMInsertKNTLinkClick(Sender: TObject);
 begin
+  if ActiveEditor = nil then exit;
   InsertOrMarkKNTLink( nil, true, ActiveEditor.SelVisibleText);
 end;
 
@@ -7274,6 +7279,8 @@ end; // Menu_StdEditPopup
 
 procedure TForm_Main.MMTreeMasterNodeClick(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
+
   ActiveTreeUI.CreateParentNode(nil);
 end;
 
@@ -7433,6 +7440,7 @@ end;
 
 procedure TForm_Main.MMTreeNodeFromSelClick(Sender: TObject);
 begin
+  if ActiveFolder = nil then exit;
   ActiveFolder.TreeUI.CreateNodefromSelection;
 end;
 
@@ -7515,6 +7523,7 @@ end;
 
 procedure TForm_Main.MMTreeOutlineNumClick(Sender: TObject);
 begin
+  if ActiveFolder = nil then exit;
   ActiveFolder.TreeUI.OutlineNumberNodes;
 end;
 
@@ -8303,42 +8312,50 @@ end;
 
 procedure TForm_Main.actTVAddNode_ParentExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.CreateParentNode(ActiveTreeUI.FocusedNode);
 end;
 
 procedure TForm_Main.actTVAddNode_AboveExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.AddNode(tnAddAbove);
 end;
 
 procedure TForm_Main.actTVAddNode_ChildExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.AddNode(tnAddChild)
 end;
 
 procedure TForm_Main.actTVAddNode_BelowExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.AddNode(tnAddBelow);
 end;
 
 procedure TForm_Main.actTVAddNode_LastExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.AddNode( tnAddLast );
 end;
 
 procedure TForm_Main.actTVCheckNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.ToggleCheckNode(ActiveTreeUI.FocusedNode);
 end;
 
 procedure TForm_Main.actTVFlaggedNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
    ActiveTreeUI.ToggleNodeFlagged(nil);
 end;
 
 
 procedure TForm_Main.actTVBoldNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.SetNodeBold(ShiftDown );
   if (ActiveControl is TVTree) and assigned(ActiveNNode) then
      TB_Bold.Down := ActiveNNode.Bold;
@@ -8346,11 +8363,13 @@ end;
 
 procedure TForm_Main.actTVNodeTextColorExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.SetNodeColor(true, true, false, ShiftDown );
 end;
 
 procedure TForm_Main.actTVNodeBGColorExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.SetNodeColor(true, false, false, ShiftDown );
 end;
 
@@ -8358,6 +8377,8 @@ procedure TForm_Main.actTVDefaultNodeFontExecute(Sender: TObject);
 var
   ShiftWasDown : boolean;
 begin
+  if ActiveTreeUI = nil then exit;
+
   ShiftWasDown := ShiftDown;
   ActiveTreeUI.SetNodeColor(false, true, true, ShiftWasDown );
   ActiveTreeUI.SetNodeColor(false, false, true, ShiftWasDown );
@@ -8367,99 +8388,118 @@ end;
 
 procedure TForm_Main.actTVSelectNodeImageExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.SetNodeCustomImage;
 end;
 
 
 procedure TForm_Main.actTVChildrenCheckboxExecute(Sender: TObject);    // [dpv]
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.ToggleChildrenCheckbox(ActiveTreeUI.FocusedNode);
 end;
 
 procedure TForm_Main.actTVHideCheckedChildrenExecute(Sender: TObject);
 begin
-   ActiveTreeUI.HideChildNodesUponCheckState (ActiveTreeUI.FocusedNode, true);
+  if ActiveTreeUI = nil then exit;
+  ActiveTreeUI.HideChildNodesUponCheckState (ActiveTreeUI.FocusedNode, true);
 end;
 
 procedure TForm_Main.actTVHideUncheckedChildrenExecute(Sender: TObject);
 begin
+   if ActiveTreeUI = nil then exit;
    ActiveTreeUI.HideChildNodesUponCheckState (ActiveTreeUI.FocusedNode, false);
 end;
 
 procedure TForm_Main.actTVShowNonFilteredExecute(Sender: TObject);
 begin
+   if ActiveTreeUI = nil then exit;
    ActiveTreeUI.ShowNonFilteredNodes (ActiveTreeUI.FocusedNode);
 end;
 
 procedure TForm_Main.actTVDeleteNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.DeleteNode( false );
 end;
 
 procedure TForm_Main.actTVDeleteChildrenExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.DeleteNode( true );
 end;
 
 procedure TForm_Main.actTVMoveNodeUpExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.MoveTreeNode( dirUp );
 end;
 
 procedure TForm_Main.actTVMoveNodeDownExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.MoveTreeNode( dirDown );
 end;
 
 procedure TForm_Main.actTVMoveNodeLeftExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.MoveTreeNode( dirLeft );
 end;
 
 procedure TForm_Main.actTVMoveNodeRightExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.MoveTreeNode( dirRight );
 end;
 
 procedure TForm_Main.actTVPasteNodeNameExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   if (sender is TAction) then
      ActiveTreeUI.PasteNodeName(nil, TPasteNodeNameMode((sender as TAction).Tag));
 end;
 
 procedure TForm_Main.actTVCopyNodeNameExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.CopyNodeName( ShiftDown );
 end;
 
 procedure TForm_Main.actTVCopyNodeTextExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.CopyNodeName( true );
 end;
 
 procedure TForm_Main.actTVCopyNodePathExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.CopyNodePath(nil, false );
 end;
 
 procedure TForm_Main.actTVCopyPathtoEditorExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.CopyNodePath(nil, true );
 end;
 
 
 procedure TForm_Main.actTVVirtualNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveFolder.VirtualNoteProc('');
 end;
 
 procedure TForm_Main.actTVRefreshVirtualNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.VirtualNoteRefresh( KntTreeOptions.ConfirmNodeRefresh );
 end;
 
 procedure TForm_Main.actTVInsertLinkedNNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.InsertLinkedNNode(ActiveTreeUI.FocusedNode);
 end;
 
@@ -8469,6 +8509,8 @@ var
   nnf: TNoteNodeInFolder;
   i: integer;
 begin
+  if ActiveFolder = nil then exit;
+
   NNode:= ActiveFolder.FocusedNNode;
   i:= NNode.Note.GetIndexOfNNodeInFolder(NNode);
   if i = High(NNode.Note.NNodes) then
@@ -8486,6 +8528,7 @@ end;
 
 procedure TForm_Main.actTVUnlinkVirtualNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.VirtualNoteUnlink;
 end;
 
@@ -8506,6 +8549,7 @@ end;
 
 procedure TForm_Main.actTVPasteSubtreeLinkedExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.TreeTransferProc(ttPaste, KeyOptions.ConfirmTreePaste, true);
 end;
 
@@ -8513,6 +8557,8 @@ procedure TForm_Main.actTVEncrypNodeExecute(Sender: TObject);
 var
   WasClosed, MustReload: boolean;
 begin
+  if ActiveTreeUI = nil then exit;
+
   WasClosed:= not ActiveFile.EncryptedContentOpened;
 
   if not ActiveFile.CheckAuthorized(True) then exit;
@@ -8527,6 +8573,7 @@ end;
 
 procedure TForm_Main.actTVEraseTreeMemExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.TreeTransferProc(ttClear, false, false);
 end;
 
@@ -8537,34 +8584,40 @@ end;
 
 procedure TForm_Main.actTVSortSubtreeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.SortSubtree(ActiveTreeUI.FocusedNode);
 end;
 
 
 procedure TForm_Main.actTVSortTreeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.SortTree;
 end; // Sort full tree
 
 procedure TForm_Main.actTVRenameNodeExecute(Sender: TObject);
 begin
+   if ActiveTreeUI = nil then exit;
    ActiveTreeUI.RenameFocusedNode;
 end;
 
 
 procedure TForm_Main.actTVViewAdditColumnsExecute(Sender: TObject);
 begin
+   if ActiveTreeUI = nil then exit;
    ActiveTreeUI.ShowAdditionalColumns(not ActiveTreeUI.AdditionalColumnsAreVisible);
 end;
 
 
 procedure TForm_Main.actTVFilterOutUnflaggedExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.FilterOutUnflagged (not ActiveTreeUI.FilterOutUnflaggedApplied);
 end;
 
 procedure TForm_Main.TVFilterUsePathClick(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   FindOptions.SearchPathInNodeNames:= not FindOptions.SearchPathInNodeNames;
   TVFilterUsePath.Checked:= FindOptions.SearchPathInNodeNames;
   CB_ResFind_PathInNames.Checked:= FindOptions.SearchPathInNodeNames;
@@ -8573,6 +8626,7 @@ end;
 
 procedure TForm_Main.TVFilterShowChildrenClick(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   FindOptions.ShowChildren:= not FindOptions.ShowChildren;
   TVFilterShowChildren.Checked:= FindOptions.ShowChildren;
   ActiveTreeUI.ReapplyFilter;

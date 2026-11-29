@@ -1699,7 +1699,6 @@ begin
   if not App.CheckActiveEditorNotReadOnly(AllowMultiEntries) then exit;
 
   Editor:= ActiveEditor;
-  TreeUI:= ActiveTreeUI;
 
   Canceled:= False;
   ErrNoTextSelected:= False;
@@ -2082,6 +2081,7 @@ begin
 
               else begin
                  ActiveFolder.Modified:= true;
+                 TreeUI:= ActiveFolder.TreeUI;
                  NNode:= TreeUI.GetFocusedNNode;
                  if assigned(NNode) then begin
                     NNode.EditorBGColor := tempChrome.BGColor;

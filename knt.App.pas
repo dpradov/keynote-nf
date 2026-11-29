@@ -683,7 +683,7 @@ begin
        if ActiveFolder <> nil then
           ActiveTreeUI:= ActiveFolder.TreeUI;
 
-       if Focused then begin
+       if Focused and assigned(ActiveFolder) and assigned(ActiveTreeUI) then begin
           ActiveFolder.FocusMemory:= focRTF;
           if (ActiveTreeUI.TV.SelectedCount <> 1) and (ActiveTreeUI.TV.FocusedNode <> nil) then begin
              ActiveTreeUI.TV.ClearSelection;

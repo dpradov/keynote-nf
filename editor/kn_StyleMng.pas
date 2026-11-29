@@ -167,9 +167,11 @@ begin
          Para.SpaceAfter := SpaceAfter;
        end;
 
-    Editor.SetFocus;
 
     try
+      if Editor.CanFocus then
+         Editor.SetFocus;
+
       StylesModified := true;
       idx := AddToStyleManager( Style );
       StyleManagerToCombo;

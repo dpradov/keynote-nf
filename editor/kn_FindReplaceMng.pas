@@ -3464,6 +3464,8 @@ var
   LocBeforeReplacing: TLocation;
 
 begin
+  if ActiveFolder = nil then exit;
+
 
   try
      LocBeforeReplacing:= nil;
