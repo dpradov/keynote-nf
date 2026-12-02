@@ -561,6 +561,11 @@ begin
        MainColumn:= 0;
    end;
 
+   if ColorToRGB(clInactiveCaption) = clBlack then begin
+      TV.Colors.UnfocusedSelectionColor:= clLtGray;
+      TV.Colors.UnfocusedSelectionBorderColor:= clLtGray;
+   end;
+
 end;
 
 
