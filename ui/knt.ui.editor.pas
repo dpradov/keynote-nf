@@ -4731,7 +4731,8 @@ var
      // We are calling ProccessKeyHash having already inserted the # character, so SelStart already has the value
      // that we have been saving in CaretPosTag
      CaretPosTag:= SelStart;
-     if (CaretPosTag = 1) or (GetTextRange(CaretPosTag-2, CaretPosTag-1)[1] <> '#') then begin
+     str:= GetTextRange(CaretPosTag-2, CaretPosTag-1);
+     if (CaretPosTag = 1) or (str = '') or (str[1] <> '#') then begin
         IgnoreTagSubstr:= '';
         IgnoreSelectorForTagSubsr:= '';
         cTagSelector.EditorCtrlUI:= Self;
