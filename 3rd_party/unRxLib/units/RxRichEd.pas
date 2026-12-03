@@ -5648,7 +5648,14 @@ end;
         Pointer to the null-terminated text to insert. This text is an ANSI string, unless the code page is 1200 (Unicode).
 		If lParam starts with a valid RTF ASCII sequence for example, "{\rtf" or "{urtf" the text is read in using the RTF reader.
     >>
-  Requirement: Rich Edit 3.0 }
+  Requirement: Rich Edit 3.0
+
+  https://learn.microsoft.com/en-us/windows/win32/api/richedit/ns-richedit-settextex):
+   codepage
+   Type: UINT
+   The code page used to translate the text to Unicode. If codepage is 1200 (Unicode code page), no translation is done.
+   If codepage is CP_ACP, the system code page is used.
+}
 
 procedure TRxCustomRichEdit.PutRtfText (const sRTF: string; const DoInsert: boolean;
                                         const SelectionOnly: boolean = true; const KeepSelected: boolean = false);
@@ -5706,10 +5713,37 @@ begin
 end;
 
 
+{
+ *10 Related to issue #1019 (https://github.com/dpradov/keynote-nf/issues/1019)
+
+ When the system is set to 65001 (UTF-8), both 1252 and 1257 yield correct results; only an explicit 65001 setting causes a failure.
+ For RTF data obtained from the RichEdit control itself, the codepage parameter is irrelevant, as each font declares its own \fcharset,
+ which is then used to resolve the "\'hh" sequences. The issue arises when 65001 is explicitly specified, as the control appears to
+ reinterpret the "\'hh" sequences as UTF-8 (a behavior not documented by MSFTEDIT).
+ Therefore, when sending RTF, using CP_ACP is the safest approach and the one most consistent with the documentation.
+
+ Based on issue #936 (https://github.com/dpradov/keynote-nf/issues/936) which states:
+ "Cause of garbled text confirmed: In the 'Regional Settings' of Windows, if the option 'Use Unicode UTF-8 for worldwide
+ language support (U)' is not checked, it will result in garbled text"
+ I changed the assignment from "aSTE.codepage := CP_ACP" to "aSTE.codepage := StringCodePage(sRTF)". This was necessary
+ for plain text, which might use a different encoding (such as UTF-8).
+ While this also worked for RTF, it failed when the system was set to 65001. Consequently, for cases involving RTF received
+ via RawByteString, the decision is to always use CP_ACP.
+ In scenarios where the RTF might contain text using an encoding other than ANSI, the PutRtfText(const sRTF: string, ...)
+ variant should be used instead.
+
+}
+
 procedure TRxCustomRichEdit.PutRtfText (const sRTF: RawByteString; const DoInsert: boolean;
                                         const SelectionOnly: boolean = true; const KeepSelected: boolean = false);
 var
   aSTE: TSetTextEx;
+
+  function IsRtfStart(const S: RawByteString): boolean;
+  begin
+     Result:= (Copy(S, 1, 5) = '{\rtf') or (Copy(S, 1, 6) = '{\urtf');
+  end;
+
 begin
 
   if sRTF = '' then exit;
@@ -5732,8 +5766,16 @@ begin
        if SelectionOnly then
           aSTE.flags:= ST_SELECTION;
        aSTE.flags:= aSTE.flags or ST_KEEPUNDO;
-       //aSTE.codepage:= CP_ACP;                 // CP_ACP= ANSI codepage => use the currently set default Windows ANSI codepage.
-       aSTE.codepage:= StringCodePage(sRTF);     // Normally => CP_ACP
+
+       // CP_ACP= ANSI codepage => use the currently set default Windows ANSI codepage.
+       if IsRtfStart(sRTF) then                                                              // See *10
+          aSTE.codepage:= CP_ACP
+       else begin
+          aSTE.codepage:= StringCodePage(sRTF);
+          if (aSTE.codepage = 0) or (aSTE.codepage = CP_NONE) then   // CP_NONE = 65535
+             aSTE.codepage:= CP_ACP;
+       end;
+
        {$IFDEF KNT_DEBUG} Log.Add('PutRtfText [RawByteString] / RichEdtVer >= 3   Codepage:' + aSTE.Codepage.ToString, 4 );  {$ENDIF}
        SendMessage(Handle, EM_SETTEXTEX, WPARAM(@aSTE), LPARAM(PAnsiChar(sRTF)));
     end;
