@@ -4187,7 +4187,7 @@ object Form_Main: TForm_Main
       OnClick = RTFM_RTLClick
     end
     object RTFMEntry_: TMenuItem
-      Caption = 'Multi-Entry'
+      Caption = 'Entry'
       object RTFMReadOnly: TMenuItem
         Caption = 'Read only'
         OnClick = RTFMReadOnlyClick

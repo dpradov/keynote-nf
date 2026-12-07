@@ -62,6 +62,7 @@ procedure EnableOrDisableUAS;
 procedure ConfigureUAS;
 procedure ConvertStreamContent(Stream: TMemoryStream; FromFormat, ToFormat: TRichStreamFormat; RTFAux : TRxRichEdit; KntFolder: TKntFolder);
 procedure UpdateEditor (AEditor: TRxRichEdit; KntFolder: TKntFolder; SetWordWrap: boolean; KeepNotVisible: boolean = false);
+procedure SetBGColorInEditor(Editor: TKntRichEdit; NNode: TNoteNode; Folder: TKntFolder; MultiEntry: boolean);
 procedure SetEditorDefAttributes (AEditor: TRxRichEdit; KntFolder: TKntFolder);
 function GetColor(Color: TColor; ColorIfNone: TColor): TColor; inline;
 function GetCellxEditorWidth(Editor: TRxRichEdit): integer;
@@ -1558,6 +1559,26 @@ begin
         AEditor.EndUpdate;
   end;
 end;
+
+
+procedure SetBGColorInEditor(Editor: TKntRichEdit; NNode: TNoteNode; Folder: TKntFolder; MultiEntry: boolean);
+var
+  ColorAux: TColor;
+begin
+   ColorAux:= GetColor(NNode.EditorBGColor, Folder.EditorChrome.BGColor);
+   if MultiEntry then begin
+      ColorAux:= ColorToRGB(ColorAux);
+      if ColorAux = clWhite then
+         ColorAux:= RGB(247,247,247)        // -8
+      else
+      if GetRelativeLuminosity(ColorAux) >= 0.45 then
+         ColorAux:= DarkenColor(ColorAux, 15)
+      else
+         ColorAux:= LightenColor(ColorAux, 15);
+   end;
+   Editor.Color:= ColorAux;
+end;
+
 
 function GetColor(Color: TColor; ColorIfNone: TColor): TColor; inline;
 begin

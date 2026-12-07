@@ -2286,20 +2286,7 @@ begin
         fImagesReferenceCount:= nil;
      end;
 
-     var ColorAux: TColor;
-     ColorAux:= GetColor(NNode.EditorBGColor, FKntFolder.EditorChrome.BGColor);
-     if Mode = meMultiEntry then begin
-        ColorAux:= ColorToRGB(ColorAux);
-        if ColorAux = clWhite then
-           ColorAux:= RGB(247,247,247)        // -8
-        else
-        if GetRelativeLuminosity(ColorAux) >= 0.45 then
-           ColorAux:= DarkenColor(ColorAux, 15)
-        else
-           ColorAux:= LightenColor(ColorAux, 15);
-     end;
-     Editor.Color:= ColorAux;
-
+     SetBGColorInEditor(Editor, NNode, FKntFolder, Mode = meMultiEntry);
 
      FiEntry:= -1;
      if FEntriesShown <> nil then begin

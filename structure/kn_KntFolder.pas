@@ -795,6 +795,9 @@ begin
 
 
             if (PropertiesAction = propThisFolder) and not myNoteIsReadOnly  then begin
+              myFolder.Editor.BeginUpdate;
+              try
+
                 TreeUI:= myFolder.TreeUI;
                 myFolder.Modified:= True;
 
@@ -862,7 +865,13 @@ begin
                    myFolder.NoteUI.LoadFromNNode(ActiveNNode, false, neLastLayout)
                 else
                 if Note_RefreshNeeded then
-                   myFolder.NoteUI.RefreshHeaderOfEntries(nil);
+                   myFolder.NoteUI.RefreshHeaderOfEntries(nil)
+                else
+                   SetBGColorInEditor(myFolder.Editor, ActiveNNode, myFolder, myFolder.Editor.MultiEntry);
+
+              finally
+                 myFolder.Editor.EndUpdate;
+              end;
             end;
 
             if ApplyTreeChromeToAllFolders and HaveKntFolders( false, true ) then begin
