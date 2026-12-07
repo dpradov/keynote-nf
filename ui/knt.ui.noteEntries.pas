@@ -2688,6 +2688,12 @@ function TKntNoteEntriesUI.GetPreparedForJump(NEntry: TNoteEntry; var PosStartEn
                 PosStartEntry:= 0;
                 PosEndEntry:= -1;
              end;
+          end
+          else begin
+             if (EntryShownFiltered(i) = fFilteredOut) then
+                FEntriesShown[i].Filtered:= fFilteredIgnored;
+             if (FEntriesShown[i].Content = cmHidden) and not (FEntriesShown[i].NEntry.IsEncrypted and ActiveFile.EncryptedContentMustBeHidden) then
+                FEntriesShown[i].Content:= cmWholeEntry;
           end;
 
           SelectEntry(i);
