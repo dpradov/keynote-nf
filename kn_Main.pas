@@ -3280,15 +3280,15 @@ begin
          if (ActiveControl = ActiveEditor) and (ActiveEditor <> nil) and (ActiveEditor.NNodeObj <> nil) and
             (ActiveEditor.MultiEntry or (ActiveNEntry = nil) or ActiveFolder.NoteUI.MultipleVisibleEditors or (TNoteNode(ActiveEditor.NNodeObj).Note.NumEntries > 1)) then begin
 
-            var NEntriesUI: TKntNoteEntriesUI;
-            NEntriesUI := TKntNoteEntriesUI(ActiveFolder.NoteUI.GetSelectedNEntriesUI(ActiveEditor));
+            var NEntriesUI: TKntNoteEntriesUI:= TKntNoteEntriesUI(ActiveFolder.NoteUI.GetSelectedNEntriesUI(ActiveEditor));
+            var NumEntries: integer := TNoteNode(ActiveEditor.NNodeObj).Note.NumEntries;
             if NEntriesUI <> nil then begin
-               if (NEntriesUI.PanelConfig.StLayout = spInQL) and (TNoteNode(ActiveEditor.NNodeObj).Note.NumEntries = 1) then begin
+               if (NEntriesUI.PanelConfig.StLayout = spInQL) and (NumEntries = 1) then begin
                   if ActiveEditor.MultiEntry or (ActiveNEntry = nil) then
                      ActiveFolder.NoteUI.LoadFromNNode(ActiveNNode, True, neQueryLayout);
                end
                else
-               if ActiveNEntry <> nil then
+               if (ActiveNEntry <> nil) or (NumEntries >= 1) then
                   NEntriesUI.btnToggleMultiClick(nil);
             end;
 

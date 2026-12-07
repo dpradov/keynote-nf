@@ -3368,7 +3368,8 @@ begin
          SetFocusOnEditor;
    end;
 
-   SavePositionInPanel;
+   if FNEntry <> nil then
+      SavePositionInPanel;
 
    if (PanelConfig.CurrentMode = meMultiEntry) then begin
       PanelConfig.CurrentMode:= meSingleEntry;
