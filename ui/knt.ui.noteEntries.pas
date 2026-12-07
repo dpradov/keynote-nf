@@ -785,19 +785,24 @@ end;
 
 procedure TKntNoteEntriesUI.txtCreationDateMouseEnter(Sender: TObject);
 var
-  s, lm: string;
+  s, lm, NoteCreation: string;
 begin
   if (FNote <> nil) then begin
-      if (PanelConfig.CurrentMode = meMultiEntry) or (FNote.NumEntries = 1) then begin
-         if FNote.LastModified <> 0 then begin
-            if (FNote.LastModified).GetTime <> 0 then
-                S:= ' - ' + FormatSettings.ShortTimeFormat;
-            lm:= FormatDateTime(FormatSettings.ShortDateFormat + S, FNote.LastModified);
-         end;
-         s:= Format(GetRS(sUInote01), [txtCreationDate.Text, lm]);
-      end
-      else
-         s:= Format(GetRS(sUInote02), [txtCreationDate.Text]);
+     if FNote.LastModified <> 0 then begin
+        if (FNote.LastModified).GetTime <> 0 then
+            S:= ' - ' + FormatSettings.ShortTimeFormat;
+        lm:= FormatDateTime(FormatSettings.ShortDateFormat + S, FNote.LastModified);
+     end;
+     if FNote.DateCreated <> 0 then begin
+        S:= '';
+        if FNote.DateCreated.GetTime <> 0 then
+           S:= ' - ' + FormatSettings.ShortTimeFormat;
+        NoteCreation:= FormatDateTime(FormatSettings.ShortDateFormat + S, FNote.DateCreated);
+     end;
+     S:= Format(GetRS(sUInote01), [NoteCreation, lm]);
+
+     if (FNote.NumEntries > 1) then
+        S:= Format(GetRS(sUInote02), [txtCreationDate.Text]) + #13#13 + s;
   end;
   txtCreationDate.Hint:= s;
 end;

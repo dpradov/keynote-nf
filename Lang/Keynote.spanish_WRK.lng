@@ -1270,7 +1270,7 @@ Menu_RTF.RTFM_RTL.Caption=Lectura de derecha a izquierda (RTL)
 (!)Menu_RTF.RTFMEntry_.RTFMHideAgain.Caption=Hide revealed
 (!)Menu_RTF.RTFMEntry_.RTFMHideAgain.Hint=Hide entries displayed with "Show hidden" without Ctrl
 (!)Menu_RTF.RTFMEntry_.RTFMEncryp.Caption=Encrypted
-(!)Menu_RTF.RTFMEntry_.RTFMEncryp.Hint=The content of the entry, and optionally its tags, will be saved encrypted in the file
+(!)Menu_RTF.RTFMEntry_.RTFMEncryp.H=The content of the entry, and optionally its tags, will be saved encrypted in the file
 (!)Menu_RTF.RTFMEntry_.RTFMOnlyFLines.Caption=Show only first lines
 (!)Menu_RTF.RTFMEntry_.RTFMOnlyFLines.Hint=Show only an initial extract of the entries (Ctrl: On selected entry and all created before it)
 (!)Menu_RTF.RTFMEntry_.RTFMHdWh.Caption=Only Headers / Whole content
@@ -1978,7 +1978,7 @@ Button_OK.Caption=&Cerrar
 54199_knt_RS_sTree65=Fecha de creación de la nota
 54200_knt_RS_sTree66=Destacada
 (x)54201_knt_RS_sUInote01=Creado: %s  ==  Última modificación: %s
-(!)54201_knt_RS_sUInote01=[Note] Created: %s  ==  Last modified (note): %s
+(!)54201_knt_RS_sUInote01=[Note] Created: %s  / Modified: %s
 54202_knt_RS_sDef31=RECUERDA:\^\^- La configuración de la carpeta se aplica sólo a notas NUEVAS, excepto:\^   - 'Sólo nota plana': modifica TODAS las notas\^   - 'Ajuste de línea': afecta a TODAS las notas\^       (que no tuvieran el Ajuste de línea establecido previamente)\^\^>> Más información en el archivo de Ayuda (F1)
 54203_knt_RS_sDef32=RECUERDA:\^\^- El cambio de fuente afecta sólo a nodos NUEVOS (a todos si es nota plana)\^- El Color de Fondo depende de 'Heredar color de fondo del nodo activo':\^   - Si está activado, se muestra el color de fondo del nodo seleccionado\^     (=> Color de fondo de sus nodos &hijos nuevos)\^   - Si está desactivado, se muestra el color de fondo predeterminado para todos los nodos NUEVOS\^   * Para editar esta opción -> F5 | Configuración general | Editor de texto enriquecido\^\^- El color de fondo se puede cambiar para TODOS los nodos de una carpeta:\^    [Mayús] + "Formato | Color de fondo"\^\^>> Más información en el archivo de Ayuda (F1)
 54204_knt_RS_sDef33=RECUERDA:\^\^- El color de fondo establece el color de fondo para el Panel de Árbol y\^  el color de fondo predeterminado de los nodos del árbol\^- Los cambios anteriores a nodos individuales no se verán afectados\^- La opción 'Heredar propiedades del nodo activo' se\^  considera en los nodos NUEVOS\^- La fuente y el color de fondo se pueden cambiar para TODOS los paneles de árbol a la vez:\^    "Aplicar a TODAS las carpetas"\^\^- Nota: La opción 'Heredar color de fondo del nodo activo' NO\^  afecta (se refiere al Editor) \^\^>> Más información en el archivo de Ayuda (F1)

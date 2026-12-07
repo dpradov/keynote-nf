@@ -1977,7 +1977,7 @@ Button_OK.Caption=&Schließen
 54199_knt_RS_sTree65=Datum der Notizenerstellung
 54200_knt_RS_sTree66=Markiert
 (x)54201_knt_RS_sUInote01=Erstellt: %s  ==  Zuletzt geändert: %s
-(!)54201_knt_RS_sUInote01=[Note] Created: %s  ==  Last modified (note): %s
+(!)54201_knt_RS_sUInote01=[Note] Created: %s  / Modified: %s
 54202_knt_RS_sDef31=HINWEIS:\^\^- Ordnereinstellungen gelten nur für neue Notizen, außer:\^   - „Nur einfache Notiz“: ändert alle Notizen\^   - „Zeilenumbruch“: betrifft alle Notizen\^   (sofern Zeilenumbruch zuvor nicht explizit festgelegt)\^\^>> Weitere Informationen finden Sie in der Hilfedatei (F1).
 54203_knt_RS_sDef32=HINWEIS:\^\^- Die Schriftartänderung wirkt sich nur auf neue Knoten aus (alle Notizen im Klartextformat)\^- Die HG Farbe hängt von der Option „Hintergrundfarbe vom aktiven Knoten übernehmen“ ab.\^   - Ist diese Option aktiviert, wird die Hintergrundfarbe des ausgewählten Knotens angezeigt.\^     (=> Hintergrundfarbe seiner neuen untergeordneten Knoten)\^   - Ist sie nicht aktiviert, wird die Standard-Hintergrundfarbe für alle neuen Knoten angezeigt.\^   * Um diese Option zu bearbeiten, drücken Sie F5
 54204_knt_RS_sDef33=HINWEIS:\^\^- Die Hintergrundfarbe legt die Hintergrundfarbe für das Baumdiagramm und\^  die Standard-Hintergrundfarbe der Knoten fest.\^- Vorherige Änderungen an einzelnen Knoten bleiben erhalten.\^- Die Option „Eigenschaften vom aktiven Knoten übernehmen“\^- wird bei neuen Knoten berücksichtigt.\^- Schriftart und Hintergrundfarbe können für alle Baumdiagramme gleichzeitig geändert werden.\^    „Auf alle Ordner anwenden“ \^\^- Hinweis: Die Option „Hintergrundfarbe vom aktiven Knoten übernehmen“\^  hat keine Auswirkung (siehe Editor). \^\^>> Weitere Informationen finden Sie in der Hilfedatei (F1)

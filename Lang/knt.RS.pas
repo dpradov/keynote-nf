@@ -1037,7 +1037,7 @@ const
    sTree67 = 55135;   // Node (or its children) contains encrypted content! CONTINUE?
    sTree68 = 55186;   // Show or hide nodes based on search conditions
 
-   sUInote01 = 54201;   // [Note] Created: %s  ==  Last modified: %s
+   sUInote01 = 54201;   // [Note] Created: %s  / Modified: %s
    sUInote02 = 55150;   // [Entry] Created: %s
 
    sEntry01 = 55151;   // OK to delete entry?\^\^%s ...
