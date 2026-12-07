@@ -119,6 +119,7 @@ type
     fChangingInCode: boolean;
     FReadOnly: boolean;
     FPanelInitialized: boolean;
+    fCalculatingFilter: boolean;
 
     FOnEnterOnEditor: TNotifyEvent;
     FOnMouseUpOnNoteEntries: TNotifyEvent;
@@ -371,6 +372,7 @@ begin
 
    SetReadOnly(FKntFolder.ReadOnly);
    fChangingInCode:= false;
+   fCalculatingFilter:= false;
    //FLastEditorUIWidth:= '';
    FPanelConfig:= nil;
    FOnUse:= False;
@@ -1338,8 +1340,7 @@ var
                 for iEntry:= 0 to Length(FEntriesShown)-1 do begin
                    CheckFiltered(iEntry);
                    if (FEntriesShown[iEntry].Filtered = fFilteredOut) then continue;
-                   if PanelConfig.CurrentContentModeInEntries[iEntry] <> cmHidden then
-                      FEntriesShown[iEntry].Content:= GetContentToAssign(FEntriesShown[iEntry].NEntry, PanelConfig.CurrentContentModeInEntries[iEntry], True);
+                   FEntriesShown[iEntry].Content:= GetContentToAssign(FEntriesShown[iEntry].NEntry, PanelConfig.CurrentContentModeInEntries[iEntry], True);
                 end;
 
          end
@@ -3480,19 +3481,25 @@ begin
          ResetIgnoredFilteredStatusInAllEntries;
    end;
 
-   if FoldedTextModeChanged and ((MECustomiz.FoldedTextMode <> fmKeepUnchanged) and (FPanelConfig.CustomizeInfoInEntries.FoldedTextModeOfRTFs <> MECustomiz.FoldedTextMode)) then
-      ClearRTFFoldedModifInfoInAllEntries(True);
+   fCalculatingFilter:= FilterChanged;
+   try
+      if FoldedTextModeChanged and ((MECustomiz.FoldedTextMode <> fmKeepUnchanged) and (FPanelConfig.CustomizeInfoInEntries.FoldedTextModeOfRTFs <> MECustomiz.FoldedTextMode)) then
+         ClearRTFFoldedModifInfoInAllEntries(True);
 
-   if FilterChanged or OrderChanged then
-      ReloadFromDataModel(OrderChanged, nil, aNull, True)
-   else
-   if EntryContChanged then
-      ReloadVisibleContentOfEntries(True, PanelConfig.MECustomiz.Content, -1, true,  false,false )
-   else
-   if HeaderChanged then
-      ReloadFromDataModel(false, nil, aRefreshHeader, True);
+      if FilterChanged or OrderChanged then
+         ReloadFromDataModel(OrderChanged, nil, aNull, True)
+      else
+      if EntryContChanged then
+         ReloadVisibleContentOfEntries(True, PanelConfig.MECustomiz.Content, -1, true,  false,false )
+      else
+      if HeaderChanged then
+         ReloadFromDataModel(false, nil, aRefreshHeader, True);
 
-   SaveCustomizeInfo(-1, false);
+      SaveCustomizeInfo(-1, false);
+
+   finally
+      fCalculatingFilter:= false;
+   end;
 end;
 
 
@@ -4016,7 +4023,13 @@ begin
    if ForceCalc or (EntryShownFiltered(iEntry) = fFilteredUnknown) then begin
       FEntriesShown[iEntry].Filtered:= fFilteredIn;
       if PanelConfig.MECustomiz.Filter.Enabled and not NEntryMustBeFilteredIn(FEntriesShown[iEntry].NEntry) then
-         FEntriesShown[iEntry].Filtered:= fFilteredOut;
+         FEntriesShown[iEntry].Filtered:= fFilteredOut
+
+      else
+      if fCalculatingFilter and (FEntriesShown[iEntry].Content = cmHidden)
+          and (not FEntriesShown[iEntry].NEntry.IsHidden or PanelConfig.MECustomiz.Filter.ConsiderHidden)
+          and not (FEntriesShown[iEntry].NEntry.IsEncrypted and ActiveFile.EncryptedContentMustBeHidden)  then
+        FEntriesShown[iEntry].Content:= cmWholeEntry;
    end;
 end;
 
