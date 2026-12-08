@@ -1979,7 +1979,7 @@ Button_OK.Caption=&Zavrieť
 54198_knt_RS_sTree64=Dátum
 54199_knt_RS_sTree65=Dátum vytvorenia poznámky
 54200_knt_RS_sTree66=Označené
-54201_knt_RS_sUInote01=Vytvorené: %s  ==  Naposledy upravené: %s
+54201_knt_RS_sUInote01=[Poznámka] Vytvorené: %s  / Upravené: %s
 54202_knt_RS_sDef31=PAMÄTAJTE:\^\^- Nastavenia priečinka sa vzťahujú len na NOVÉ poznámky, okrem:\^   - 'Iba obyčajná poznámka': upraví VŠETKY poznámky\^   - 'Zalamovanie slov': ovplyvní VŠETKY poznámky\^       (ak predtým nebolo zalamovanie slov výslovne nastavené)\^\^>> Viac informácií v súbore pomocníka (F1)
 54203_knt_RS_sDef32=PAMÄTAJTE:\^\^- Zmena písma ovplyvní len NOVÉ uzly (všetky, ak ide o obyčajnú poznámku)\^- Farba pozadia závisí od 'Dediť farbu pozadia z aktívneho uzla':\^   - Ak je nastavená, zobrazí sa farba pozadia vybraného uzla\^     (=> farba pozadia jeho nových podradených uzlov)\^   - Ak nie je nastavená, zobrazí sa predvolená farba pozadia pre všetky NOVÉ uzly\^   * Túto možnosť upravíte -> F5 | Všeobecné nastavenia| Editor formátovaného textu\^\^- Farbu pozadia možno zmeniť pre VŠETKY uzly v priečinku:\^    [Shift] + "Formát | Farba pozadia"\^\^>> Viac informácií v súbore pomocníka (F1)
 54204_knt_RS_sDef33=PAMÄTAJTE:\^\^- Farba pozadia nastavuje farbu pozadia panela stromu a\^  predvolenú farbu pozadia uzlov stromu\^- Predchádzajúce zmeny jednotlivých uzlov nebudú ovplyvnené\^- Možnosť 'Dediť vlastnosti z aktívneho uzla' sa\^  zohľadňuje pri NOVÝCH uzloch\^- Písmo a farbu pozadia možno zmeniť pre VŠETKY panely stromu naraz:\^    "Použiť na VŠETKY priečinky"\^\^- Poznámka: Možnosť 'Dediť farbu pozadia z aktívneho uzla' NEMÁ\^  vplyv (týka sa editora) \^\^>> Viac informácií v súbore pomocníka (F1)
