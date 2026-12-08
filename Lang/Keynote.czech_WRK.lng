@@ -1979,7 +1979,7 @@ Button_OK.Caption=&Zavřít
 54198_knt_RS_sTree64=Datum
 54199_knt_RS_sTree65=Datum vytvoření poznámky
 54200_knt_RS_sTree66=S příznakem
-54201_knt_RS_sUInote01=Vytvořeno: %s  ==  Poslední změna: %s
+54201_knt_RS_sUInote01=[Poznámka] Vytvořeno: %s  / Upraveno: %s
 54202_knt_RS_sDef31=PAMATUJTE:\^\^- Nastavení složky platí jen pro NOVÉ poznámky, kromě:\^   - „Jen prostá poznámka“: mění VŠECHNY poznámky\^   - „Zalamování slov“: ovlivní VŠECHNY poznámky\^       (zalamování slov dříve výslovně nenastaveno)\^\^>> Více informací v nápovědě (F1)
 54203_knt_RS_sDef32=PAMATUJTE:\^\^- Změna písma ovlivní jen NOVÉ uzly (všechny u prosté poznámky)\^- Barva pozadí závisí na „Převzít barvu pozadí z aktivního uzlu“:\^   - Je-li nastavena, zobrazí se barva pozadí vybraného uzlu\^     (=> barva pozadí jeho nových podřízených uzlů)\^   - Není-li nastavena, zobrazí se výchozí barva pozadí pro všechny NOVÉ uzly\^   * Úprava této volby -> F5 | Obecná nastavení| Editor formátovaného textu\^\^- Barvu pozadí lze změnit pro VŠECHNY uzly ve složce:\^    [Shift] + „Formát | Barva pozadí“\^\^>> Více informací v nápovědě (F1)
 54204_knt_RS_sDef33=PAMATUJTE:\^\^- Barva pozadí nastavuje barvu pozadí panelu stromu a\^  výchozí barvu pozadí uzlů stromu\^- Předchozí změny jednotlivých uzlů nebudou ovlivněny\^- Volba „Převzít vlastnosti z aktivního uzlu“ se\^  uplatní u NOVÝCH uzlů\^- Písmo a barvu pozadí lze změnit pro VŠECHNY panely stromu najednou:\^    „Použít na VŠECHNY složky“\^\^- Poznámka: volba „Převzít barvu pozadí z aktivního uzlu“ NEOVLIVŇUJE\^  (týká se editoru) \^\^>> Více informací v nápovědě (F1)
