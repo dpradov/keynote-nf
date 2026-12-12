@@ -1014,7 +1014,7 @@ begin
   //FAutoNumberNotes := false;
   FVerticalLayout := false;
   InitializeChrome( FTreeChrome );
-  NoteAdvOptions:= DefaultNoteAdvOptions;
+  NoteAdvOptions.Initialize();
   FDefaultNoteName := DEFAULT_NEW_NOTE_NAME;
   fNNodes := TNoteNodeList.Create;
   fNNodesUIConfig := TNNodeUIConfigList.Create;

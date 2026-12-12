@@ -114,6 +114,7 @@ uses
    kn_ImagesMng,
    kn_FindReplaceMng,
    knt.ui.note,
+   knt.ui.TagMng,
    knt.App,
    knt.RS
    ;
@@ -158,6 +159,7 @@ begin
             KntFile := TKntFile.Create;
             App.FileNew(KntFile);
 
+            TagMng.ImportTagsFromFile(Tags_FN, KntFile, True);   // Import common tags (new or modified tags)
             LoadDefaults;
             LoadTabImages( false );
 
@@ -316,6 +318,7 @@ begin
             if KntFile.OpenAsReadOnly then
                OpenReadOnly:= True;
 
+            TagMng.ImportTagsFromFile(Tags_FN, KntFile, True);   // Import common tags (new or modified tags)
 
             if ( result <> 0 ) then begin
               KntFile.ReadOnly := true;

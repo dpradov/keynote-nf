@@ -610,8 +610,8 @@ begin
 
     FormToProps;
 
-    ValidatedQL:= myNoteAdvOptions.ValidateLayout(lQL);
-    ValidatedEL:= myNoteAdvOptions.ValidateLayout(lEL);
+    ValidatedQL:= myNoteAdvOptions.ValidateLayout(lQL, False);
+    ValidatedEL:= myNoteAdvOptions.ValidateLayout(lEL, False);
 
 
     if not ValidatedQL or not ValidatedEL then begin

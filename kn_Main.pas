@@ -6262,7 +6262,7 @@ end;
 procedure TForm_Main.TagsMImportClick(Sender: TObject);
 begin
    if (ActiveFile <> nil) then
-      TagMng.ImportTagsFromFile('', True);
+      TagMng.ImportTagsFromFile('', ActiveFile, True);
 end;
 
 function CheckConfirmationAddOrRemoveTags(Add: boolean): boolean;

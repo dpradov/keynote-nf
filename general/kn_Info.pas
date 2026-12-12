@@ -982,7 +982,7 @@ type
      public procedure Initialize (OnlyCustomiz: boolean = false);
      public function ToString: String;
      public procedure LoadFromString(Str: String; var ErrorsLoading: boolean);
-     public function ValidateLayout(Layout: TPanelLayout): boolean;
+     public function ValidateLayout(Layout: TPanelLayout; FixTagLinkedPanels: boolean): boolean;
   end;
 
 
@@ -1764,7 +1764,7 @@ begin
              inc(i);
           end;
 
-          LayoutOK:= ValidateLayout(lQL);
+          LayoutOK:= ValidateLayout(lQL, True);
 
       except
         on E: Exception do begin
@@ -1806,7 +1806,7 @@ begin
              inc(i);
           end;
 
-          LayoutOK:= ValidateLayout(lEL);
+          LayoutOK:= ValidateLayout(lEL, True);
 
       except
         on E: Exception do begin
@@ -1839,7 +1839,7 @@ end;
 
 
 
-function TNoteAdvancedOptions.ValidateLayout(Layout: TPanelLayout): boolean;
+function TNoteAdvancedOptions.ValidateLayout(Layout: TPanelLayout; FixTagLinkedPanels: boolean): boolean;
 var
   pnl: TNEntriesMainPanel;
   Num_ShowSelectedEntry, Num_ShowAllEntries: integer;
@@ -1875,7 +1875,20 @@ begin
 
    for pnl := Low(TNEntriesMainPanel) to High(TNEntriesMainPanel) do begin
       case DefaultUseForLayout[pnl] of
-         pnuShowTagLinkedEntries:   if (pnl = pnCenter) or (LinkedTagsForLayout[pnl] = nil) then exit;
+         pnuShowTagLinkedEntries :  begin
+                                      if (pnl = pnCenter) then exit;
+                                      if LinkedTagsForLayout[pnl] = nil then begin
+                                         if FixTagLinkedPanels then begin
+                                            if Layout = lQL then
+                                               DefaultUseForQL[pnl]:= pnuHidePanel
+                                            else
+                                               DefaultUseForEL[pnl]:= pnuHidePanel;
+                                         end
+                                         else
+                                            exit;
+                                      end;
+                                    end;
+
          pnuShowSelectedEntry:      inc(Num_ShowSelectedEntry);
          pnuShowAllEntries:         begin
                                        if not DefaultEnabledForLayout[pnl] then exit;

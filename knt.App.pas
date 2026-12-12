@@ -1349,9 +1349,6 @@ begin
    if assigned(ActiveEditor) and (ActiveEditor.NNodeObj <> nil) then
       ActiveEditor:= nil;
 
-   if aFile <> nil then
-      TagMng.ImportTagsFromFile(Tags_FN, True);   // Import common tags (new or modified tags)
-
    with Form_Main do begin
       actFileSave.Enabled:= true;
       actFileSave.Tag:= 0;
@@ -1570,7 +1567,6 @@ begin
    AFileIsLoading:= false;
 
    if aFile <> nil then begin
-      TagMng.ImportTagsFromFile(Tags_FN, True);   // Import common tags (new or modified tags)
 
       with Form_Main do begin
          if KeyOptions.ResPanelShow and (Pages_Res.ActivePage = ResTab_Find) then begin

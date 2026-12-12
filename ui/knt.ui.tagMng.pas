@@ -86,7 +86,7 @@ type
     function GetTextWidth(Str: string; txtEdit: TEdit): integer;
 
     procedure ExportTagsSelected(SelectedTags: TNoteTagArray);
-    procedure ImportTagsFromFile(FN: string; DisplayErrors: boolean = false);
+    procedure ImportTagsFromFile(FN: string; KntFileObj: TObject; DisplayErrors: boolean = false);
 
     procedure DisableTagSelector(Disable: boolean);
   end;
@@ -1031,15 +1031,19 @@ end;
 
 
 
-procedure TTagMng.ImportTagsFromFile(FN: string; DisplayErrors: boolean = false);
+procedure TTagMng.ImportTagsFromFile(FN: string; KntFileObj: TObject; DisplayErrors: boolean = false);
 var
    i, p: integer;
    str: string;
    SL: TStringList;
    TagName, Description: String;
    NTag: TNoteTag;
+   KntFile: TKntFile;
 
 begin
+    if KntFileObj = nil then exit;
+    KntFile:= TKntFile(KntFileObj);
+
     try
 
        if FN = '' then begin
@@ -1068,15 +1072,15 @@ begin
                 p:= 9999;
              TagName:= Trim(Copy(Str,1,p-1));
 
-             NTag:= ActiveFile.GetNTagByName(TagName);
+             NTag:= KntFile.GetNTagByName(TagName);
              if NTag <> nil then begin
                 if NTag.Description <> Description then begin
                    NTag.Description:= Description;
-                   ActiveFile.Modified := true;
+                   KntFile.Modified := true;
                 end
              end
              else
-                NTag:= ActiveFile.AddNTag(TagName, Description);
+                NTag:= KntFile.AddNTag(TagName, Description);
 
           end;
           SL.Free;
