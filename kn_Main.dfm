@@ -3956,8 +3956,8 @@ object Form_Main: TForm_Main
         Caption = '-'
       end
       object MMPanelOpt: TMenuItem
-        Caption = 'Multi-Entry panel &options...'
-        Hint = 'Displays the Multi-Entry panel options dialog box'
+        Caption = 'Multi-entry Panel &Options...'
+        Hint = 'Displays the Multi-entry Panel Options dialog box'
         ShortCut = 16499
         OnClick = MMPanelOptClick
       end

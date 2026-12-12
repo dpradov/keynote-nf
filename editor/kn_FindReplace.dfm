@@ -5,8 +5,8 @@ object Form_FindReplace: TForm_FindReplace
   ActiveControl = Combo_Text
   BorderStyle = bsDialog
   Caption = 'Find'
-  ClientHeight = 236
-  ClientWidth = 540
+  ClientHeight = 239
+  ClientWidth = 536
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -27,7 +27,7 @@ object Form_FindReplace: TForm_FindReplace
     Left = 0
     Top = 2
     Width = 537
-    Height = 233
+    Height = 238
     ActivePage = Tab_Find
     FlatSeperators = False
     Font.Charset = DEFAULT_CHARSET
@@ -60,7 +60,7 @@ object Form_FindReplace: TForm_FindReplace
       StaticPageIndex = -1
       ParentFont = False
       TabVisible = True
-      ExplicitWidth = 504
+      ExplicitHeight = 204
       object TntLabel3: TLabel
         Left = 3
         Top = 16
@@ -86,7 +86,7 @@ object Form_FindReplace: TForm_FindReplace
       StaticPageIndex = -1
       ParentFont = False
       TabVisible = True
-      ExplicitWidth = 504
+      ExplicitHeight = 204
       object TntLabel1: TLabel
         Left = 2
         Top = 45
