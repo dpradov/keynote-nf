@@ -1380,10 +1380,29 @@ var
 
             iEntryToConsider:= iEntryAdded;
 
+            { *1
+             I have initially set cmOnlyHeader as the default content mode for new entries displayed in other panels.
+             This is because, immediately after a new entry is created—and following its first edit (such as typing a character,
+             pasting text, or adding an image)—the content added to the editor has not yet been committed to the model. Consequently,
+             it is not yet present in NEntry.Stream, which is the source other panels consult to determine what to display.
+             This means that, even if the mode is set to cmWholeEntry, only the header will be visible immediately after creation
+             (without the ➕ symbol). The full content will only appear once the changes to the new entry are saved—for instance,
+             when switching to a different panel.
+             That said, I will display only the header—and in a dimmed state—if we are in the Main panel and the entry is being
+             shown from another panel.
+             I believe this is not an issue; in fact, it is likely more convenient than having to manually expand every new entry.
+             If desired, the default content mode for a given panel (or folder) can be changed to a different setting.   }
+
+            var Content: TContentInMultiEntryMode;                                                                   // *1
+            if (PanelConfig.Use = pnuShowAllEntries) and (NoteUI.EntryIsContainedInTagLinkedPanels(NEntryToConsider)) then
+               Content:= cmOnlyHeader
+            else
+               Content:= PanelConfig.MECustomiz.Content;
+
             FEntriesShown[iEntryAdded].NEntry:= NEntryToConsider;
             FEntriesShown[iEntryAdded].NNode:= FNNode;
             FEntriesShown[iEntryAdded].Note:= FNote;
-            FEntriesShown[iEntryAdded].Content:= GetContentToAssign(NEntryToConsider, cmOnlyHeader);
+            FEntriesShown[iEntryAdded].Content:= GetContentToAssign(NEntryToConsider, Content);  // *1
             FEntriesShown[iEntryAdded].ExcerptsInfo:= nil;
             FEntriesShown[iEntryAdded].RTFWithFoldedBlocksModif:= '';
             FEntriesShown[iEntryAdded].StartingPos:= -1;
