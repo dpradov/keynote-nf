@@ -120,6 +120,7 @@ type
     FReadOnly: boolean;
     FPanelInitialized: boolean;
     fCalculatingFilter: boolean;
+    FInEditorChangedSelection: integer;
 
     FOnEnterOnEditor: TNotifyEvent;
     FOnMouseUpOnNoteEntries: TNotifyEvent;
@@ -194,7 +195,9 @@ type
   protected
     function StreamFormatInNEntry(const NEntry: TNoteEntry): TRichStreamFormat;
     //function GetHeaderCellx: AnsiString;
-    function GetEntryHeader (Note: TNote; NEntry: TNoteEntry; FirstEntry: boolean = False; Folded: boolean = False; FilteredOrHiddenIgnored: boolean = false): AnsiString;
+    function GetEntryHeader (Note: TNote; NEntry: TNoteEntry; FirstEntry: boolean = False; Folded: boolean = False; FilteredOrHiddenIgnored: boolean = false; Selected: boolean = false): AnsiString;
+    procedure ShowHeader(iEntry: integer);
+    procedure RefreshEntryHeader (iEntry: integer);
     function GetFilterInfUsingFindAll (FolderToUse: TKntFolder; NNodeToUse: TNoteNode; NEntryToUse: TNoteEntry; TxtPlain: string; ResultsSearch: TResultsSearch): boolean;
     function NEntryToBeFilteredIn (NNode: TNoteNode; NEntry: TNoteEntry): boolean;
     function NEntryMustBeFilteredIn (NEntry: TNoteEntry): boolean;
@@ -1851,13 +1854,6 @@ var
 
  end;
 
- procedure ShowHeader(iEntry: integer);
- begin
-    Editor.PutRtfText(GetEntryHeader(FEntriesShown[iEntry].Note, FEntriesShown[iEntry].NEntry, (iEntry=0), (FEntriesShown[iEntry].Content=cmOnlyHeader),
-                                    ((FEntriesShown[iEntry].Filtered=fFilteredIgnored) or FEntriesShown[iEntry].NEntry.IsHidden) ),
-                      True,True);
-    FEntriesShown[iEntry].StartingContentPos:= Editor.SelStart;
- end;
 
  procedure ShowEntry(iEntry: integer);
  var
@@ -2826,7 +2822,7 @@ end;
 *)
 
 
-function TKntNoteEntriesUI.GetEntryHeader (Note: TNote; NEntry: TNoteEntry; FirstEntry: boolean = False; Folded: boolean = False; FilteredOrHiddenIgnored: boolean = false): AnsiString;
+function TKntNoteEntriesUI.GetEntryHeader (Note: TNote; NEntry: TNoteEntry; FirstEntry: boolean = False; Folded: boolean = False; FilteredOrHiddenIgnored: boolean = false; Selected: boolean = false): AnsiString;
 var
   strLine: AnsiString;
   s, strIni, strInfo, strSA, strFontInfo, strFilteredOrHidden: string;
@@ -2932,19 +2928,24 @@ begin
 
    EditorBackColor:= ColorToRGB(Editor.Color);
    Luminosity:= GetRelativeLuminosity(EditorBackColor);
-   var CLine, CInfo, CInfoDim: Byte;
+   var CLine, CInfo, CInfoDim, CInfoSelec: Byte;
    if Luminosity >= 0.25 then begin
       CLine:= GetColorFactor(192);    // clSilver: RGB(192,192,192)
       CInfo:= GetColorFactor(100);
       CInfoDim:= GetColorFactor(170);
+      CInfoSelec:= 0;
    end
    else begin
       CLine:= GetColorFactorDark(100);
       CInfo:= GetColorFactorDark(170);
       CInfoDim:= GetColorFactorDark(135);
+      CInfoSelec:= 255;
    end;
    ColorLine:= RGB(CLine,CLine,CLine);
    ColorInfo:= RGB(CInfo,CInfo,CInfo);
+   if Selected then
+      ColorInfo:= RGB(CInfoSelec,CInfoSelec,CInfoSelec)
+   else
    if EntryToDim then
       ColorInfo:= RGB(CInfoDim,CInfoDim,CInfoDim);
 
@@ -3586,14 +3587,39 @@ begin
 
 end;
 
+procedure TKntNoteEntriesUI.ShowHeader(iEntry: integer);
+begin
+   Editor.PutRtfText(GetEntryHeader(FEntriesShown[iEntry].Note, FEntriesShown[iEntry].NEntry, (iEntry=0), (FEntriesShown[iEntry].Content=cmOnlyHeader),
+                                   ((FEntriesShown[iEntry].Filtered=fFilteredIgnored) or FEntriesShown[iEntry].NEntry.IsHidden), (iEntry = FiEntry) ),
+                     True,True);
+   FEntriesShown[iEntry].StartingContentPos:= Editor.SelStart;
+end;
+
+
+procedure TKntNoteEntriesUI.RefreshEntryHeader (iEntry: integer);
+begin
+   if (iEntry < 0) then exit;
+
+   Editor.SetSelection(FEntriesShown[iEntry].StartingPos, FEntriesShown[iEntry].StartingContentPos, false);
+   ShowHeader(iEntry);
+end;
+
+
 procedure TKntNoteEntriesUI.EditorChangedSelectionInMultiEntries;
 var
    SS, i: integer;
+   FiEntry_Old: integer;
 begin
    if fChangingInCode then exit;
    if (FiEntry < 0) or (FEntriesShown = nil) then exit;
 
+   inc(FInEditorChangedSelection);
+   FiEntry_Old:= FiEntry;
+
    SS:= Editor.SelStart;
+   if (SS > FEntriesShown[Length(FEntriesShown)-1].FinalPos) then
+       SS:= FEntriesShown[Length(FEntriesShown)-1].FinalPos;
+
    if (SS < FEntriesShown[FiEntry].StartingPos) or (SS > FEntriesShown[FiEntry].FinalPos) then begin
       for i:=0 to High(FEntriesShown) do
           if (SS >= FEntriesShown[i].StartingPos) and (SS <= FEntriesShown[i].FinalPos) and (EntryShownIsVisible(i)) then begin
@@ -3622,6 +3648,19 @@ begin
        end;
    end;
 
+   dec(FInEditorChangedSelection);
+
+   if (FInEditorChangedSelection = 0) and (FiEntry_Old <> FiEntry) and (PanelConfig.CurrentMode = meMultiEntry) then begin
+      fChangingInCode:= True;
+      Editor.BeginUpdate;
+      try
+         RefreshEntryHeader(FiEntry_Old);
+         RefreshEntryHeader(FiEntry);
+      finally
+         Editor.EndUpdate;
+         fChangingInCode:= False;
+      end;
+   end;
 end;
 
 
