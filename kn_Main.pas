@@ -9105,6 +9105,8 @@ begin
          myFolder.NoteUI.SetMargins;
          UpdateWordWrap;
          Editor.CheckWordCount(true);
+         if not myFolder.Modified then
+            Editor.Modified:= false;
          Editor.Change;                 // It will only refresh UI if there is changes
          RxChangedSelection(Editor, true);
 
