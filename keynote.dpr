@@ -198,8 +198,9 @@ begin
   end;
   *)
 
-  InitializeOptions;
   DefineStringConst;
+  InitializeOptions;
+  DefineStringConst2;
   LoadRichEditLibrary;
   ApplyLanguageUI (KeyOptions.LanguageUI);
 

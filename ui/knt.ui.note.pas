@@ -1906,16 +1906,17 @@ begin
    NEntriesUI.SaveToDataModel();
 
    PanelConfig:= NEntriesUI.PanelConfig;
-   PanelConfig.SelNEntry:= NEntry;
 
    if NEntriesUI <> ReqFromNEntriesUI then begin
       if not InitialReqWasNil then
-         ReqFromNEntriesUI.SavePositionInPanel;
+         ReqFromNEntriesUI.SavePositionInPanel;     // Can modify PanelConfig.SelNEntry
       PanelConfig.SSImLink:= ReqFromNEntriesUI.PanelConfig.SSImLink;
       PanelConfig.SelLength:= ReqFromNEntriesUI.PanelConfig.SelLength;
       if NEntriesUI.PanelHidden and not FMultipleVisibleEditors and (ReqFromNEntriesUI.PanelConfig.CurrentMode = meSingleEntry) then
          ReqFromNEntriesUI.btnToggleMultiClick(nil);
    end;
+
+   PanelConfig.SelNEntry:= NEntry;
 
    if SS >= 0 then begin
       PanelConfig.SSImLink:= SS;

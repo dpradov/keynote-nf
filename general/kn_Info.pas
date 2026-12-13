@@ -1653,7 +1653,12 @@ var
               CompactHeader:=      Strs2[5] = BOOLEANSTR[true];
               DescendingOrder:=    Strs2[6] = BOOLEANSTR[true];
               FoldedTextMode:=     TExportFoldedTextMode(StrToInt(Strs2[7]));
-              if Strs2[8] <> '*' then begin
+              if Strs2[8] = '=' then                                             // '=' (if equals to built-in)
+              else
+              if Strs2[8] = '*' then                                             // '*' (if equals to built-in), BUT with different Enabled state
+                 Filter.Enabled:= not Filter.Enabled
+
+              else begin
                  FilterStr:= Strs2[8];
                  Strs2.Clear;
                  SplitString(Strs2, FilterStr, ';', false);

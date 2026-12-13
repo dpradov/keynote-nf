@@ -30,12 +30,13 @@ uses
 
 
 procedure DefineStringConst;
+procedure DefineStringConst2;
 
 const
   Program_Name     = 'KeyNote NF';
-  Program_Version  = '2.2.0 .01';
-  Program_Version_Number  = '2.2.0.1';
-  Program_Version_Date    = 'XX/XX/2026';
+  Program_Version  = '3.0.0 .01';
+  Program_Version_Number  = '3.0.0.1';
+  Program_Version_Date    = 'XX/12/2026';
   Program_License  = 'Free software, Open Source (Mozilla Public License 2.0)';
 
   Program_URL            = 'https://github.com/dpradov/keynote-nf'; //'http://keynote.prv.pl';
@@ -1194,8 +1195,6 @@ uses kn_Info,
 
 
 procedure DefineStringConst;
-var
-  str: string;
 begin
   DEFAULT_NEW_FOLDER_NAME := GetRS(sINFDefaults1);
   DEFAULT_NEW_NOTE_NAME := GetRS(sINFDefaults2);
@@ -1379,7 +1378,12 @@ begin
   CONTENT_IN_MULTIENTRY_MODE[cmWholeEntry]:=      GetRS(sEntry15);
   CONTENT_IN_MULTIENTRY_MODE[cmOnlyFirstLines]:=  GetRS(sEntry16);
 
+end;
 
+procedure DefineStringConst2;
+var
+  str: string;
+begin
   if KeyOptions.EditorInfoPanelTop then
      str:= GetRS(sEntry22)               // On the highest (*) panel
   else
@@ -1387,9 +1391,8 @@ begin
   EDITOR_INFOBAR_POS[ibpAllEntries]:=            GetRS(sEntry21);
   EDITOR_INFOBAR_POS[ibpMostExtreme]:=           str;
   EDITOR_INFOBAR_POS[ibpMostExtremeExcVincTag]:= str + GetRS(sEntry24);
-
-
 end;
+
 
 Initialization
 
