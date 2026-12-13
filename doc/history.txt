@@ -3,6 +3,67 @@
 ## Remember to make backups of .knt files. Recommended option: 'Backup at regular intervals'
 
 
+v 3.0.0.1  (XX dec 2026)
+--------------------------
+- - - NEW
+* It is possible to work with notes that contain multiple entries, using a more advanced interface
+
+- - - LOADING AND SAVING. ENCODING
+* [IMPORTANT] Fixed: Potential issues when loading certain nodes (unlikely, but possible) [#1024]
+* Fixed: Problems with RTF with system codepage set to 65001 (UTF8) [#1019]
+* Fixed: Bug that could cause an exception indicating "Stream size error" when loading a valid file
+* Fixed: Keynote NF randomly wants to remove my data file from Dropbox [#997]
+* Fixed: Avoid some incorrect warning about the file being open in locked mode by another user
+* Fixed: File manager (F12) was not displaying file type icons
+* Saving a KNT file is now permitted even if it is not marked as modified (MOD) (with Alt+Click)
+-
+- - - - - -  CURSOR AND SCROLL POSITION
+* Fixed: The editor loses its scroll position when closing the Find window (Ctrl+F3) or other modal
+  windows, shifting instead to display the caret's position
+* Fixed/improved: Cursor pos. can be set with a single click when switching from another app or window.
+* Fixed: Cursor position could be incorrect after jump or change of image visibility
+-
+- - - - - - FOLDED BLOCKS --   
+* Fixed: A marker (Ctrl+F6) inserted immediately before a folded block causes it to become corrupted 
+   when its content is displayed/expanded
+* Fixed: Potential issue when previewing or expanding folded blocks that use the "Consolas" font
+* Fixed: Text color changed to blue within nested folded blocks
+* Fixed: Do not allow the insertion of bookmarks (Ctrl+F6) in the protected parts of a folded block
+* Fixed: Allow hyperlinks and images in the visible part of folded, first-level or nested blocks.
+* Fixed: Floating editor should be closed when selected another node in the same folder 
+-
+- - - - - - PASTING OF HTML from browsers --   
+* Fixed/improved: Pasting of HTML text from browsers, including Firefox, Edge, and Chrome [#1002] 
+-
+- - - - - -  USER INTERFACE. ZOOM
+* Fixed: Tree Inactive Selected Background of Node not visible with Tree Black Background [#1015]
+* Simplification of the editor context menu (EditorOptions.MenuReduced / Shift+Right-click) [#864]
+* Disable the Paste, Cut, and Delete actions if the selected editor is read-only.
+* Zoom changes using Ctrl+MouseWheel will be remembered until new target zoom level is set
+* Some fixes related to changes in image visibility mode.
+* Adjustments to prevent potential minor flickering
+* Added checks to prevent the execution of certain actions when no folder or tree is active [#1027]
+-
+- - - - - -  FILTERING NODES
+* Fixed/improved: The "Filter folder(s)" search filter can now be cleared in all folders at once,
+  using the checkbox or the Filter toolbar button (Alt+Click)
+* Fixed: When typing in the filter field within the tree panel, do not lose focus
+* Fixed: When clearing search-based filter criteria (via Alt/Ctrl + Click), the filter will remain active
+  if other criteria (tree, flag, or tag filters) are still applied and the filter is enabled
+-
+- - - - - -  TAGS
+* Fixed: The tags of notes could be lost on saving, when using encrypted content
+* Fixed: After adding or modifying metadata, was needed to re-enter introduced tags in FindAll
+* Adjustment to the Tag export order
+* Fixed: Exception entering # as the first char in a cell within a table (with the tag selector enabled) [#1010]
+-
+- - - - - -  EXPORTING
+* Exporting to KeyNote format now takes into account all tag filtering options, the 'Folded text' option
+-  
+- - - - - -  EDITOR
+* Fixed: When converting a note from Plain Text to RTF, the font and size previously used are now preserved
+
+
 v 2.1.7.1  (21 mar 2026)
 --------------------------
 * New: Shift + 'View|Encrypted content' -> highlight encrypted nodes [#985]

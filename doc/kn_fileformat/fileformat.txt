@@ -719,8 +719,8 @@ The stored data are as follows (where QL corresponds to "QueryLayout" and EL to 
        Top|Bottom|TLTR|BLBR|TopAutoFromHidden|BottomAutoFromHidden|               <--- [SizeRatiosEL]
        DefaultUseForQL|DefaultUseForEL|
        LinkedTagsForQL|LinkedTagsForEL|
-	   DefaultEnabledForQL|DefaultEnabledForEL|
-       DefaultMECustomizForQL|DefaultMECustomizForQL
+       DefaultEnabledForQL|DefaultEnabledForEL|
+       DefaultMECustomizForQL|DefaultMECustomizForEL
 
        DefaultUseForQL: PanelUseForQL_TL/PanelUseForQL_TR/PanelUseForQL_BL/PanelUseForQL_BR/PanelUseForQL_Center  (ex:  1/0/2/0/3 )
        DefaultUseForEL:   ,, for EL
