@@ -4473,7 +4473,9 @@ begin
   if not (IntroducingTagsState in [itDisabled, itNoTags]) then
      TagMng.CheckEndTagIntroduction(true);    // True -> Add ' ' to process tags added to the end of the note
 
-  cTagSelector.CloseTagSelector(true);
+  if cTagSelector <> nil then
+     cTagSelector.CloseTagSelector(true);
+
   if FloatingEditor = nil then            // Don't call with floating editors
      CommitAddedTags;
   inherited;

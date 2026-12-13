@@ -651,8 +651,9 @@ var
        for pnl := Low(pnl) to High(pnl) do begin
           if not myNoteAdvOptions.DefaultEnabledForQL[pnl] and (myFolder.NoteAdvOptions.DefaultUseForQL[pnl] = pnuHidePanel) then continue;
 
-          if ((myNoteAdvOptions.DefaultUseForQL[pnl] <> myFolder.NoteAdvOptions.DefaultUseForQL[pnl]) or
-             (myNoteAdvOptions.LinkedTagsForQL[pnl] <> myFolder.NoteAdvOptions.LinkedTagsForQL[pnl]))      then begin
+          if (myNoteAdvOptions.DefaultEnabledForQL[pnl] <> myFolder.NoteAdvOptions.DefaultEnabledForQL[pnl]) or
+             (myNoteAdvOptions.DefaultUseForQL[pnl] <> myFolder.NoteAdvOptions.DefaultUseForQL[pnl]) or
+             (myNoteAdvOptions.LinkedTagsForQL[pnl] <> myFolder.NoteAdvOptions.LinkedTagsForQL[pnl])      then begin
              ChangeInQL:= true;
              break;
           end;
@@ -661,7 +662,8 @@ var
        for pnl := Low(pnl) to High(pnl) do begin
           if not myNoteAdvOptions.DefaultEnabledForEL[pnl] and (myFolder.NoteAdvOptions.DefaultUseForEL[pnl] = pnuHidePanel) then continue;
 
-          if (myNoteAdvOptions.DefaultUseForEL[pnl] <> myFolder.NoteAdvOptions.DefaultUseForEL[pnl]) or
+          if (myNoteAdvOptions.DefaultEnabledForEL[pnl] <> myFolder.NoteAdvOptions.DefaultEnabledForEL[pnl]) or
+             (myNoteAdvOptions.DefaultUseForEL[pnl] <> myFolder.NoteAdvOptions.DefaultUseForEL[pnl]) or
              (myNoteAdvOptions.LinkedTagsForEL[pnl] <> myFolder.NoteAdvOptions.LinkedTagsForEL[pnl])      then begin
              ChangeInEL:= true;
              break;
@@ -795,17 +797,17 @@ begin
 
 
             if (PropertiesAction = propThisFolder) and not myNoteIsReadOnly  then begin
-              myFolder.Editor.BeginUpdate;
-              try
+              CheckChangesInNoteAdvOptions;
+              if not (ChangeInQL or ChangeInEL) then
+                 myFolder.Editor.BeginUpdate;
 
+              try
                 TreeUI:= myFolder.TreeUI;
                 myFolder.Modified:= True;
 
                 myFolder.SetTabProperties( myTabProperties, not (NewPropertiesAction = propDefaults));
                 myFolder.SetEditorProperties( myEditorProperties );
                 myFolder.EditorChrome := myEditorChrome;
-
-                CheckChangesInNoteAdvOptions;
                 myFolder.NoteAdvOptions:= myNoteAdvOptions;
 
                 // reflect changes in controls
@@ -869,8 +871,11 @@ begin
                 else
                    SetBGColorInEditor(myFolder.Editor, ActiveNNode, myFolder, myFolder.Editor.MultiEntry);
 
+                ActiveFolder.EditorInfoPanelHidden := ActiveFolder.EditorInfoPanelHidden;   // Reconsider the height of the reduced Bx panels, if any
+
               finally
-                 myFolder.Editor.EndUpdate;
+                if not (ChangeInQL or ChangeInEL) then
+                   myFolder.Editor.EndUpdate;
               end;
             end;
 
@@ -3685,7 +3690,7 @@ begin
 
       if (FFolder.NoteAdvOptions.AutoExpandInPanels) then begin
          if (FFocusedPanel = pnBL) then
-            Result:= 0.95
+            Result:= 0.9
          else
          if (FFocusedPanel = pnBR) then
             Result:= 0.05
@@ -3695,10 +3700,10 @@ begin
          NumInBL:= FFolder.NoteUI.NumberOfVisibleEntries(pnBL);
          NumInBR:= FFolder.NoteUI.NumberOfVisibleEntries(pnBR);
          if ((NumInBL > 0) or (FFocusedPanel = pnBL)) and ((NumInBR = 0) and (FFocusedPanel <> pnBR)) then
-            Result:= 0.9
+            Result:= 0.95
          else
          if ((NumInBR > 0) or (FFocusedPanel = pnBR)) and ((NumInBL = 0) and (FFocusedPanel <> pnBL)) then
-            Result:= 0.1
+            Result:= 0.05
       end;
 
    end
@@ -3715,7 +3720,7 @@ begin
 
    case Panel of
       pnTL, pnTR: Result:= (FSizeRatios.Top > 0) and (FSizeRatios.Top <= RATIO_EQUIV_HIDDEN_Check);
-      pnBL, pnBR: Result:= (FSizeRatios.Bottom > 0) and (FSizeRatios.Bottom <= 30 / TKntNoteUI(FFolder.NoteUI).Height);
+      pnBL, pnBR: Result:= (FSizeRatios.Bottom > 0) and (FSizeRatios.Bottom <= (TKntNoteUI(FFolder.NoteUI).splB.MinSize + 5) / TKntNoteUI(FFolder.NoteUI).Height);
       else
          Result:= false;
    end;

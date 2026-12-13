@@ -87,6 +87,7 @@ type
     FUpdatingOnResize: boolean;
     IncResize: integer;
     FChangingLayout: boolean;
+    FsplBMinSize_QL, FsplBMinSize_EL: integer;
     //FReturnToQLFromAllEntriesInSingleMode: boolean;          // See comment (*1) in IntroInEditorOfEntriesUI
 
     TimerInfoPanel: TTimer;
@@ -276,10 +277,13 @@ begin
    FNote:= nil;
    FMultipleVisibleEditors:= false;
    FHideFocusFlag:= false;
+   FQueryLayout:= true;
    FChangingLayout:= false;
    FNNodeUIConfig:= nil;
    FNNodeUIConfig_QL:= nil;
    FNNodeUIConfig_EL:= nil;
+   FsplBMinSize_QL:= 29;
+   FsplBMinSize_EL:= 29;
 
    for p := Low(TNEntriesMainPanel) to High(TNEntriesMainPanel) do
       FNEntriesUI[p]:= nil;
@@ -394,6 +398,8 @@ end;
 procedure TKntNoteUI.SetInfoPanelHidden(value: boolean);
 var
   p: TNEntriesPanel;
+  DisplayingInfoPanelAtBottom: boolean;
+  IncH: integer;
 begin
    for p := Low(TNEntriesPanel) to High(TNEntriesPanel) do
       if (FNEntriesUI[p] <> nil) then
@@ -401,6 +407,25 @@ begin
 
    if not value then
       TimerInfoPanel.Enabled:= True;
+
+   DisplayingInfoPanelAtBottom:= ((FNEntriesUI[pnBL] <> nil) and FNEntriesUI[pnBL].OnUse and (FNEntriesUI[pnBL].PanelConfig.ShowEditorInfoPanel)) or
+                                 ((FNEntriesUI[pnBR] <> nil) and FNEntriesUI[pnBR].OnUse and (FNEntriesUI[pnBR].PanelConfig.ShowEditorInfoPanel));
+
+   if value or not DisplayingInfoPanelAtBottom then
+      splB.MinSize:= HEIGHT_REDUCED_TO_HIDDEN
+   else begin
+      splB.MinSize:= 29;
+      if (pnlBottom.Height > 0) and (pnlBottom.Height < 29) then begin
+         incH:= 29 - pnlBottom.Height;
+         pnlCenter.Height:= pnlCenter.Height - IncH;
+         FNNodeUIConfig.Bottom_Ratio:= pnlBottom.Height / Self.Height;
+      end;
+   end;
+
+   if FQueryLayout then
+      FsplBMinSize_QL:= splB.MinSize
+   else
+      FsplBMinSize_EL:= splB.MinSize;
 end;
 
 
@@ -688,7 +713,8 @@ end;
 procedure TKntNoteUI.FixPossibleProblemWith0HeigthPanels;
 var
   Pnl: TNEntriesPanel;
-  Fixed, TreeWasFocused: boolean;
+  Panel: TPanel;
+  Fixed, TreeWasFocused, BottomPanel: boolean;
   NEntriesUI, FocusedNEntriesUI: TKntNoteEntriesUI;
 begin
    TreeWasFocused:= ActiveTreeUI.Focused;
@@ -697,11 +723,18 @@ begin
    Fixed:= false;
    for Pnl := Low(TNEntriesPanel) to High(TNEntriesPanel) do begin
        NEntriesUI:= FNEntriesUI[Pnl];
-       if (NEntriesUI <> nil) and (GetPanel(Pnl).Height > HEIGHT_REDUCED_TO_HIDDEN) and
-           ((NEntriesUI.txtTags.Top < 0) or (NEntriesUI.txtName.Top < 0) or (NEntriesUI.pnlButtons.Top < 0) or (NEntriesUI.Editor.Height = 0)) then begin
-           NEntriesUI.SetFocusOnEditor;
-           NEntriesUI.SetTopInControlsOfInfoPanel;
-           Fixed:= true;
+       Panel:= GetPanel(Pnl);
+       BottomPanel:= Pnl in [pnBL, pnBR];
+       if (NEntriesUI <> nil) and ( (BottomPanel and (Panel.Height > NEntriesUI.pnlEntries.Height))
+                               or (not BottomPanel and (Panel.Height > HEIGHT_REDUCED_TO_HIDDEN)) ) then begin
+
+           if (NEntriesUI.txtTags.Top < 0) or (NEntriesUI.txtName.Top < 0) or (NEntriesUI.pnlButtons.Top < 0) then
+              NEntriesUI.SetTopInControlsOfInfoPanel;
+           NEntriesUI.pnlEntries.Width:= Panel.Width;
+           if NEntriesUI.Editor.Height = 0 then begin
+              NEntriesUI.SetFocusOnEditor;
+              Fixed:= true;
+           end;
        end;
    end;
 
@@ -1667,6 +1700,7 @@ begin
       ToggleMaximizeSelectedPanel;
 
   if ToEditingLayout then begin
+     splB.MinSize:= FsplBMinSize_EL;
      Pnl:= NEntriesUI.PanelConfig.Panel;
      LoadFromNNode(FNNode, True, neEditingLayout);
      SS:= 0;
@@ -1681,10 +1715,12 @@ begin
      EditInInMultiEntries(nil, NEntry, false, nil, SS, SL);       // ReqFromNEntriesUI=Nil: We don't know if the same panel is configured in EL
   end
   else begin
+     splB.MinSize:= FsplBMinSize_QL;
      ActiveFile.SetNoteIsOnEditingLayout(FNote, false);
      LoadFromNNode(FNNode, True, neQueryLayout);
   end;
 
+  SetInfoPanelHidden(Folder.EditorInfoPanelHidden);       // Reconsider..
 end;
 
 procedure TKntNoteUI.SwitchLayout(RequestedFromEditor: TKntRichEdit);
@@ -1934,8 +1970,10 @@ begin
 
   FSelectedNEntriesUI:= TKntNoteEntriesUI(Sender);
   FSelectedNEntriesUI.cFocusedFlag.Color:= clSkyBlue;
-  FocPanel:= FSelectedNEntriesUI.PanelConfig.Panel;
-  FNNodeUIConfig.FocusedPanel:= FocPanel;
+  if FSelectedNEntriesUI.PanelConfig <> nil then begin
+     FocPanel:= FSelectedNEntriesUI.PanelConfig.Panel;
+     FNNodeUIConfig.FocusedPanel:= FocPanel;
+  end;
 
   if (Folder.NoteAdvOptions.AutoExpandInPanels) or
      ((FocPanel in [pnCenter, pnTL,pnTR]) and
@@ -2062,6 +2100,7 @@ var
    CancelMaximizedPanelNeeded: boolean;
    PreviousNodeWithNewNNodeUIConfig: boolean;
    NewEditorCreated: boolean;
+   ToBeLoaded: boolean;
 
    procedure AdjustScrollBars;
    var
@@ -2214,9 +2253,15 @@ begin
       for i := 0 to High(FNNodeUIConfig.PanelsConfig) do begin
           PanelConfig:= FNNodeUIConfig.PanelsConfig[i];
           Pnl:= PanelConfig.Panel;
-          ShowPanel[Pnl]:= True;
-          PanelConfig.Hidden:= false;               // By now
-          PanelConfig.ShowEditorInfoPanel:= False;  //  ,,
+          ToBeLoaded:=  (PanelsToLoad = plAll) or
+                        ((PanelsToLoad = plOnlyWithFilterEnabled)    and PanelConfig.IsFiltered) or
+                        ((PanelsToLoad = plOnlyWithoutFilterEnabled) and not PanelConfig.IsFiltered);
+
+          if ToBeLoaded then begin
+             ShowPanel[Pnl]:= True;
+             PanelConfig.Hidden:= false;               // By now
+             PanelConfig.ShowEditorInfoPanel:= False;  //  ,,
+          end;
 
           NEntriesUI:= FNEntriesUI[Pnl];
           if NEntriesUI = nil then begin
@@ -2249,12 +2294,8 @@ begin
           if (FNote.NumEntries = 1) and PanelConfig.Maximized then
              PanelConfig.Maximized:= False;
 
-          if  (PanelsToLoad = plAll) or
-             ((PanelsToLoad = plOnlyWithFilterEnabled)    and PanelConfig.IsFiltered) or
-             ((PanelsToLoad = plOnlyWithoutFilterEnabled) and not PanelConfig.IsFiltered) then begin
-
+          if ToBeLoaded then begin
               NEntriesUI.LoadFromDataModel(PanelConfig, False, (Pnl = PnlToSetFocus), Action);
-
               if (NEntriesUI.NEntry = nil) then begin
                  NEntriesUI.Editor.OnEditorChanged := EditorChangedInEmptyPanel;
                  DisableChangedInEmptyPanelAt:= now;
@@ -2272,38 +2313,37 @@ begin
       GetNEntriesUI(pnCenter).LoadFromDataModel(nil, False);
 
 
-
-   for Pnl := Low(TNEntriesMainPanel) to High(TNEntriesMainPanel) do
-       if (FNEntriesUI[Pnl] <> nil) and not ShowPanel[Pnl] then
-           FNEntriesUI[Pnl].SetAsUnused;          // Clear unused editors
-
-   UpdateFMultipleVisibleEditors;
-
-   PnlWithEditorInfoPanel:= FNNodeUIConfig.GetWhereToShowEditorInfoBar;
-
-   for Pnl := Low(TNEntriesMainPanel) to High(TNEntriesMainPanel) do
-       if (FNEntriesUI[Pnl] <> nil) and FNEntriesUI[Pnl].OnUse then begin
-          { We calculate ShowEditorInfoPanel now because, in QL, as a result of previous calls to NEntriesUI.LoadFromDataModel,
-            the Hidden (PanelHidden) state of the panel may have changed, by having (or not having) some visible entry}
-
-          if Pnl = PnlWithEditorInfoPanel then
-             FNEntriesUI[Pnl].PanelConfig.ShowEditorInfoPanel:= True;
-
-          if (Pnl <> pnCenter) and QueryLayout and not FNEntriesUI[Pnl].PanelConfig.MECustomiz.Filter.Enabled and
-                                not (OfferEditorForNewEntry and (Pnl = PnlToSetFocus)) and (FNEntriesUI[Pnl].NEntry = nil) then
-             ShowPanel[Pnl]:= False        // OnUse but not visible for now
-
-          else begin
-             FNEntriesUI[Pnl].Editor.NavigatePanelsEnabled:= EnableNavigatePanels;
-             if ((Pnl = PnlWithEditorInfoPanel) or EnableNavigatePanels) and not FNNodeUIConfig.PanelReducedToHidden(Pnl) then
-                FNEntriesUI[Pnl].ReconsiderEditorInfoBarVisibility
-             else
-                FNEntriesUI[Pnl].HideTemporarilyEditorInfoBar;
-          end;
-       end;
-
-
    if PanelsToLoad <> plOnlyWithFilterEnabled then begin
+      for Pnl := Low(TNEntriesMainPanel) to High(TNEntriesMainPanel) do
+          if (FNEntriesUI[Pnl] <> nil) and not ShowPanel[Pnl] then
+              FNEntriesUI[Pnl].SetAsUnused;          // Clear unused editors
+
+      UpdateFMultipleVisibleEditors;
+
+      PnlWithEditorInfoPanel:= FNNodeUIConfig.GetWhereToShowEditorInfoBar;
+
+      for Pnl := Low(TNEntriesMainPanel) to High(TNEntriesMainPanel) do
+          if (FNEntriesUI[Pnl] <> nil) and FNEntriesUI[Pnl].OnUse then begin
+             { We calculate ShowEditorInfoPanel now because, in QL, as a result of previous calls to NEntriesUI.LoadFromDataModel,
+               the Hidden (PanelHidden) state of the panel may have changed, by having (or not having) some visible entry}
+
+             if Pnl = PnlWithEditorInfoPanel then
+                FNEntriesUI[Pnl].PanelConfig.ShowEditorInfoPanel:= True;
+
+             if (Pnl <> pnCenter) and QueryLayout and not FNEntriesUI[Pnl].PanelConfig.MECustomiz.Filter.Enabled and
+                                   not (OfferEditorForNewEntry and (Pnl = PnlToSetFocus)) and (FNEntriesUI[Pnl].NEntry = nil) then
+                ShowPanel[Pnl]:= False        // OnUse but not visible for now
+
+             else begin
+                FNEntriesUI[Pnl].Editor.NavigatePanelsEnabled:= EnableNavigatePanels;
+                if ((Pnl = PnlWithEditorInfoPanel) or EnableNavigatePanels) and not FNNodeUIConfig.PanelReducedToHidden(Pnl) then
+                   FNEntriesUI[Pnl].ReconsiderEditorInfoBarVisibility
+                else
+                   FNEntriesUI[Pnl].HideTemporarilyEditorInfoBar;
+             end;
+          end;
+
+
       ShowLeftPanel(False);
       ShowPanelsTop(ShowPanel[pnTL], ShowPanel[pnTR]);
       ShowPanelsBottom(ShowPanel[pnBL], ShowPanel[pnBR]);
@@ -2339,6 +2379,10 @@ begin
 
     if PanelsToLoad <> plOnlyWithFilterEnabled then
        FrameResize(nil);
+
+    if PanelsToLoad = plOnlyWithoutFilterEnabled then
+       SetInfoPanelHidden(Folder.EditorInfoPanelHidden);
+
     AdjustScrollBars;
     FChangingLayout:= False;
  end;

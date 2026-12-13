@@ -384,7 +384,8 @@ begin
             end;
 
             SetupAndShowVCLControls;
-            EnsureNodeAndCaretVisibleInFolders;                                // *1
+            if not Initializing then
+               EnsureNodeAndCaretVisibleInFolders;                                // *1
             Log_StoreTick( 'After SetupAndShowVCLControls', 1 );
 
             KntFile.InitialConfigEncryptedContent;

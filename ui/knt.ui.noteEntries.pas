@@ -3445,6 +3445,7 @@ begin
 
              FrameResizePendingInNoteUI:= TKntNoteUI(NoteUI);
          end;
+         NoteUI.SetInfoPanelHidden(Folder.EditorInfoPanelHidden);                 // Reconsider..
       end;
 
    finally
