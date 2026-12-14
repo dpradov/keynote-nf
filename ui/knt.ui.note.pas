@@ -411,7 +411,7 @@ begin
    DisplayingInfoPanelAtBottom:= ((FNEntriesUI[pnBL] <> nil) and FNEntriesUI[pnBL].OnUse and (FNEntriesUI[pnBL].PanelConfig.ShowEditorInfoPanel)) or
                                  ((FNEntriesUI[pnBR] <> nil) and FNEntriesUI[pnBR].OnUse and (FNEntriesUI[pnBR].PanelConfig.ShowEditorInfoPanel));
 
-   if value or not DisplayingInfoPanelAtBottom then
+   if value or (MultipleVisibleEditors and not DisplayingInfoPanelAtBottom) then
       splB.MinSize:= HEIGHT_REDUCED_TO_HIDDEN
    else begin
       splB.MinSize:= 29;
@@ -2447,7 +2447,7 @@ begin
             FreeAndNil(FNEntriesUI[p].PanelConfig);
       end;
 
-   if (FSelectedNEntriesUI <> nil) and (FSelectedNEntriesUI.PanelConfig.Panel in MainPanels) and (FSelectedNEntriesUI.PanelConfig.Use <> pnuShowTagLinkedEntries) then
+   if (FSelectedNEntriesUI <> nil) and FSelectedNEntriesUI.OnUse and (FSelectedNEntriesUI.PanelConfig.Panel in MainPanels) and (FSelectedNEntriesUI.PanelConfig.Use <> pnuShowTagLinkedEntries) then
       SelNEntriesUI:= FSelectedNEntriesUI;
 
    if SelNEntriesUI <> nil then

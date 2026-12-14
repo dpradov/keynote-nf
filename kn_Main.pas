@@ -1888,6 +1888,9 @@ begin
 
   SetupTagsTab;
 
+  if ActiveEditor <> nil then
+     App.EditorReloaded(ActiveEditor, ActiveEditor.Focused);
+
   // Timer.Enabled := true;
   Application.OnDeactivate := AppDeactivate;
   // FolderMon.onChange := FolderMonChange;
