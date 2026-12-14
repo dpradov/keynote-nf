@@ -1,4 +1,8 @@
-﻿Добавлены три параметра в файл .INI, связанные с активацией RTL: RTLkeyShct, IMEAutoKeyboard, IMEAutoFont (информацию об их использовании можно найти в справочном файле: Настройка Keynote -> Настройки файла KeyNote.ini).
+﻿You can create multiple entries per note, where each entry can behave like a current-style note, supporting all the existing functionality, such as images and collapsible text blocks. They can also be set as hidden, read only, individually encrypted or have its own tags. See "Entries in a note" in help file
+The editor's context menu displays fewer items by default, hiding those that are used less frequently. You can access the full menu by using Shift+Right-Click. You can disable this behavior, showing always all items, by using the "MenuReduce" INI option.
+You can clear the find search filter in all folders at once, with Alt+Click on "Filter nodes" button or "Filter folder[s]" option (in Find All tab)
+Alt+Clicking the save button will force the file to be saved, even if it is not marked as modified (MOD), including settings which, if changed, would not otherwise trigger the file to be marked as modified, such as, eg, width and visibility of Tree panel, active folder and node
+Добавлены три параметра в файл .INI, связанные с активацией RTL: RTLkeyShct, IMEAutoKeyboard, IMEAutoFont (информацию об их использовании можно найти в справочном файле: Настройка Keynote -> Настройки файла KeyNote.ini).
 Вы можете сворачивать текст, скрывая его содержимое, за исключением небольшого фрагмента, используемого в качестве видимого отрывка. Вы можете управлять свернутыми блоками, чтобы упростить их отображение, рассматривать определенный текст как своего рода архив и т. д.
 При сворачивании можно вставить второй пробел, чтобы точно обозначить точку, где вы хотите, чтобы видимый фрагмент заканчивался.
 При экспорте вы можете выбрать, развернуть ли, удалить или оставить свернутый текст без изменений.

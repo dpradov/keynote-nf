@@ -1,4 +1,8 @@
-﻿Se han añadido tres opciones .INI relacionadas con la activación RTL: RTLkeyShct, IMEAutoKeyboard, IMEAutoFont (la información sobre su uso se encuentra en el archivo de ayuda: Configuring Keynote -> KeyNote.ini file settings)
+﻿You can create multiple entries per note, where each entry can behave like a current-style note, supporting all the existing functionality, such as images and collapsible text blocks. They can also be set as hidden, read only, individually encrypted or have its own tags. See "Entries in a note" in help file
+The editor's context menu displays fewer items by default, hiding those that are used less frequently. You can access the full menu by using Shift+Right-Click. You can disable this behavior, showing always all items, by using the "MenuReduce" INI option.
+You can clear the find search filter in all folders at once, with Alt+Click on "Filter nodes" button or "Filter folder[s]" option (in Find All tab)
+Alt+Clicking the save button will force the file to be saved, even if it is not marked as modified (MOD), including settings which, if changed, would not otherwise trigger the file to be marked as modified, such as, eg, width and visibility of Tree panel, active folder and node
+Se han añadido tres opciones .INI relacionadas con la activación RTL: RTLkeyShct, IMEAutoKeyboard, IMEAutoFont (la información sobre su uso se encuentra en el archivo de ayuda: Configuring Keynote -> KeyNote.ini file settings)
 Puede plegar texto, ocultando su contenido excepto un pequeño fragmento utilizado como extracto visible. Puede administrar bloques colapsados para simplificar la visibilidad, tratar cierto texto como una especie de archivo, etc.
 Al plegar, puede insertar un segundo espacio para forzar el punto donde desea que termine el extracto visible.
 Al exportar, puede decidir desplegar, eliminar o mantener el texto plegado sin cambios.

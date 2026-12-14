@@ -1,4 +1,8 @@
-﻿Drei INI-Optionen für die RTL-Aktivierung wurden hinzugefügt: RTLkeyShct, IMEAutoKeyboard und IMEAutoFont (Informationen zu ihrer Verwendung finden Sie in der Hilfedatei: Keynote konfigurieren -> Einstellungen der Datei KeyNote.ini).
+﻿You can create multiple entries per note, where each entry can behave like a current-style note, supporting all the existing functionality, such as images and collapsible text blocks. They can also be set as hidden, read only, individually encrypted or have its own tags. See "Entries in a note" in help file
+The editor's context menu displays fewer items by default, hiding those that are used less frequently. You can access the full menu by using Shift+Right-Click. You can disable this behavior, showing always all items, by using the "MenuReduce" INI option.
+You can clear the find search filter in all folders at once, with Alt+Click on "Filter nodes" button or "Filter folder[s]" option (in Find All tab)
+Alt+Clicking the save button will force the file to be saved, even if it is not marked as modified (MOD), including settings which, if changed, would not otherwise trigger the file to be marked as modified, such as, eg, width and visibility of Tree panel, active folder and node
+Drei INI-Optionen für die RTL-Aktivierung wurden hinzugefügt: RTLkeyShct, IMEAutoKeyboard und IMEAutoFont (Informationen zu ihrer Verwendung finden Sie in der Hilfedatei: Keynote konfigurieren -> Einstellungen der Datei KeyNote.ini).
 Sie können Text einklappen und seinen Inhalt bis auf einen kleinen Ausschnitt verbergen, der als sichtbarer Auszug dient. Sie können eingeklappte Blöcke verwalten, um die Sichtbarkeit zu vereinfachen, bestimmten Text als Datei zu behandeln usw.
 Beim Einklappen können Sie ein zweites Leerzeichen einfügen, um das Ende des sichtbaren Auszugs zu erzwingen.
 Beim Exportieren können Sie den eingeklappten Text ausklappen, löschen oder unverändert lassen.
