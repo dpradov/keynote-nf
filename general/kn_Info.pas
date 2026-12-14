@@ -895,6 +895,16 @@ const
   MainPanels: set of TNEntriesPanel = [Low(TNEntriesMainPanel)..High(TNEntriesMainPanel)];
   TNEntriesPanel_Count = Ord(High(TNEntriesPanel)) - Ord(Low(TNEntriesPanel)) + 1;
 
+const
+  RATIO_TLTR = 0.5;
+  RATIO_BLBR = 0.5;
+  RATIO_TOP  = 0.1354;
+  RATIO_BOTTOM = 0.15;
+  RATIO_TOP_AUTO_FROM_HIDDEN = 0.15;
+  RATIO_BOTTOM_AUTO_FROM_HIDDEN = 0.15;
+
+  RATIO_BOTTOM_QL = 0.2216;
+  RATIO_BOTTOM_EL = 0.3176;
 
 type
   TFilterOptionsInPanel = packed record
@@ -942,6 +952,7 @@ type
    BottomAutoFromHidden: Single;  // ,,    Bottom
 
    procedure Initialize;
+   procedure InitializeForBuiltInLayout(Layout: TPanelLayout);
    function Equal(const SizeRatios: TPanelSizeRatios): boolean;
    function ToString: string;
  end;
@@ -969,7 +980,7 @@ type
 
      ShowNewestEntryAtStartup: boolean;   // Show newest or oldest entry at startup, instead of last selected when TEditorOptions.SaveCaretPos = 0 (False)
      NewEntriesAlwaysOnEdLayout: boolean;
-     EditTagLinkedEntryInSelectedEntryPanel: boolean;   // Also for new entries
+     EditEntryInSelectedEntryPanel: boolean;   // Also for new entries
      EditorInfoBarPos:  TEditorInfoBarPos;
 
      FirstLinesOfText_MaxLength: integer;
@@ -1236,14 +1247,32 @@ end;
 
 procedure TPanelSizeRatios.Initialize;
 begin
-   TLTR:= 0.5;
-   BLBR:= 0.5;
-   Top:= 0.1354;
-   Bottom:= 0.15;
+   TLTR:= RATIO_TLTR;
+   BLBR:= RATIO_BLBR;
+   Top:=  RATIO_TOP;
+   Bottom:= RATIO_BOTTOM;
 
-   BottomAutoFromHidden:= 0.15;
-   TopAutoFromHidden:= 0.15;
+   BottomAutoFromHidden:= RATIO_BOTTOM_AUTO_FROM_HIDDEN;
+   TopAutoFromHidden:= RATIO_TOP_AUTO_FROM_HIDDEN;
 end;
+
+procedure TPanelSizeRatios.InitializeForBuiltInLayout(Layout: TPanelLayout);
+begin
+   TLTR:= RATIO_TLTR;
+   BLBR:= RATIO_BLBR;
+   Top:=  RATIO_TOP;
+   TopAutoFromHidden:= RATIO_TOP_AUTO_FROM_HIDDEN;
+
+   if Layout = lQL then begin
+      Bottom:= RATIO_BOTTOM_QL;
+      BottomAutoFromHidden:= RATIO_BOTTOM_QL;
+   end
+   else begin
+      Bottom:= RATIO_BOTTOM_EL;
+      BottomAutoFromHidden:= RATIO_BOTTOM_EL;
+   end;
+end;
+
 
 function TPanelSizeRatios.Equal(const SizeRatios: TPanelSizeRatios): boolean;
 begin
@@ -1307,9 +1336,9 @@ var
   p: TNEntriesPanel;
 begin
     if not OnlyCustomiz then begin
-       EnableAdvEditionInSingleEntryNotes:= True;
+       EnableAdvEditionInSingleEntryNotes:= False;
        NewEntriesAlwaysOnEdLayout:= false;
-       EditTagLinkedEntryInSelectedEntryPanel:= true;
+       EditEntryInSelectedEntryPanel:= true;
 
        for p := Low(TNEntriesMainPanel) to High(TNEntriesMainPanel) do begin
           DefaultUseForQL[p] := pnuHidePanel;
@@ -1320,12 +1349,17 @@ begin
           LinkedTagsForQL[p]:= nil;
           LinkedTagsForEL[p]:= nil;
        end;
+
        DefaultUseForQL[pnCenter] := pnuShowAllEntries;
+       DefaultUseForQL[pnBL] := pnuShowSelectedEntry;
        DefaultEnabledForQL[pnCenter] := true;
-       DefaultUseForEL[pnTL]     := pnuShowSelectedEntry;
-       DefaultUseForEL[pnCenter] := pnuShowAllEntries;
-       DefaultEnabledForEL[pnTL] := true;
+       DefaultEnabledForQL[pnBL] := true;
+
+       DefaultUseForEL[pnCenter] := pnuShowSelectedEntry;
+       DefaultUseForEL[pnBL] := pnuShowAllEntries;
        DefaultEnabledForEL[pnCenter] := true;
+       DefaultEnabledForEL[pnBL] := true;
+
     end;
 
 
@@ -1336,8 +1370,8 @@ begin
        DefaultMECustomizForEL[p]:= DefaultMECustomizForQL[p];
     end;
 
-    SizeRatiosQL.Initialize;
-    SizeRatiosEL.Initialize;
+    SizeRatiosQL.InitializeForBuiltInLayout(lQL);   // Initialize values for the bult-in two panels in QL
+    SizeRatiosEL.InitializeForBuiltInLayout(lEL);   //   ,,                                            EL
 
     ShowNewestEntryAtStartup:= true;
     AutoExpandInPanels:= false;
@@ -1515,7 +1549,7 @@ begin
      (*
        QL: QueryLayout     EL: EditingLayout
 
-       EnableAdvEditionInSingleEntryNotes|AutoExpandInPanels|ShowNewestEntryAtStartup|NewEntriesAlwaysOnEdLayout|EditTagLinkedEntryInSelectedEntryPanel|
+       EnableAdvEditionInSingleEntryNotes|AutoExpandInPanels|ShowNewestEntryAtStartup|NewEntriesAlwaysOnEdLayout|EditEntryInSelectedEntryPanel|
        EditorInfoBarPos|FirstLinesOfText_MaxLength|FirstLinesOfText_MaxLines|
        Top|Bottom|TLTR|BLBR|TopAutoFromHidden|BottomAutoFromHidden|     <--- [SizeRatiosQL]
        Top|Bottom|TLTR|BLBR|TopAutoFromHidden|BottomAutoFromHidden|     <--- [SizeRatiosEL]
@@ -1579,7 +1613,7 @@ begin
                BOOLEANSTR[AutoExpandInPanels],
                BOOLEANSTR[ShowNewestEntryAtStartup],
                BOOLEANSTR[NewEntriesAlwaysOnEdLayout],
-               BOOLEANSTR[EditTagLinkedEntryInSelectedEntryPanel],
+               BOOLEANSTR[EditEntryInSelectedEntryPanel],
 
                Ord(EditorInfoBarPos),
                FirstLinesOfText_MaxLength,
@@ -1710,7 +1744,7 @@ begin
       AutoExpandInPanels:=                      Strs[1] = BOOLEANSTR[true];
       ShowNewestEntryAtStartup:=                Strs[2] = BOOLEANSTR[true];
       NewEntriesAlwaysOnEdLayout:=              Strs[3] = BOOLEANSTR[true];
-      EditTagLinkedEntryInSelectedEntryPanel:=  Strs[4] = BOOLEANSTR[true];
+      EditEntryInSelectedEntryPanel:=  Strs[4] = BOOLEANSTR[true];
 
       EditorInfoBarPos:=            TEditorInfoBarPos(StrToInt(Strs[5]));
       FirstLinesOfText_MaxLength:=     StrToInt(Strs[6]);
@@ -1718,19 +1752,19 @@ begin
 
       Config := TFormatSettings.Create('en-US');                             // -> 0.1234
 
-      SizeRatiosQL.Top:=                  StrToFloatDef( Strs[8],  0.1354, Config);
-      SizeRatiosQL.Bottom:=               StrToFloatDef( Strs[9],  0.15, Config);
-      SizeRatiosQL.TLTR:=                 StrToFloatDef( Strs[10], 0.5, Config);
-      SizeRatiosQL.BLBR:=                 StrToFloatDef( Strs[11], 0.5, Config);
-      SizeRatiosQL.TopAutoFromHidden:=    StrToFloatDef( Strs[12], 0.15, Config);
-      SizeRatiosQL.BottomAutoFromHidden:= StrToFloatDef( Strs[13], 0.15, Config);
+      SizeRatiosQL.Top:=                  StrToFloatDef( Strs[8],  RATIO_TOP, Config);
+      SizeRatiosQL.Bottom:=               StrToFloatDef( Strs[9],  RATIO_BOTTOM, Config);
+      SizeRatiosQL.TLTR:=                 StrToFloatDef( Strs[10], RATIO_TLTR, Config);
+      SizeRatiosQL.BLBR:=                 StrToFloatDef( Strs[11], RATIO_BLBR, Config);
+      SizeRatiosQL.TopAutoFromHidden:=    StrToFloatDef( Strs[12], RATIO_TOP_AUTO_FROM_HIDDEN, Config);
+      SizeRatiosQL.BottomAutoFromHidden:= StrToFloatDef( Strs[13], RATIO_BOTTOM_AUTO_FROM_HIDDEN, Config);
 
-      SizeRatiosEL.Top:=                  StrToFloatDef( Strs[14], 0.1354, Config);
-      SizeRatiosEL.Bottom:=               StrToFloatDef( Strs[15], 0.15, Config);
-      SizeRatiosEL.TLTR:=                 StrToFloatDef( Strs[16], 0.5, Config);
-      SizeRatiosEL.BLBR:=                 StrToFloatDef( Strs[17], 0.5, Config);
-      SizeRatiosEL.TopAutoFromHidden:=    StrToFloatDef( Strs[18], 0.15, Config);
-      SizeRatiosEL.BottomAutoFromHidden:= StrToFloatDef( Strs[19], 0.15, Config);
+      SizeRatiosEL.Top:=                  StrToFloatDef( Strs[14], RATIO_TOP, Config);
+      SizeRatiosEL.Bottom:=               StrToFloatDef( Strs[15], RATIO_BOTTOM, Config);
+      SizeRatiosEL.TLTR:=                 StrToFloatDef( Strs[16], RATIO_TLTR, Config);
+      SizeRatiosEL.BLBR:=                 StrToFloatDef( Strs[17], RATIO_BLBR, Config);
+      SizeRatiosEL.TopAutoFromHidden:=    StrToFloatDef( Strs[18], RATIO_TOP_AUTO_FROM_HIDDEN, Config);
+      SizeRatiosEL.BottomAutoFromHidden:= StrToFloatDef( Strs[19], RATIO_BOTTOM_AUTO_FROM_HIDDEN, Config);
 
       DefUseForQL:=         Strs[20];
       DefUseForEL:=         Strs[21];

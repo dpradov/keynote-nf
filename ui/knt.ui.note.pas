@@ -1894,7 +1894,7 @@ begin
    if FNNodeUIConfig.MaximizedPanel = PnlReq then
       PnlEdit:= PnlReq
    else
-   if not DefinedSingleEntryPanelForEditing or (not Folder.NoteAdvOptions.EditTagLinkedEntryInSelectedEntryPanel) then begin
+   if not DefinedSingleEntryPanelForEditing or (not Folder.NoteAdvOptions.EditEntryInSelectedEntryPanel) then begin
       PnlEdit:= PnlReq;
       if not NewEntry and not InitialReqWasNil then begin
          ReqFromNEntriesUI.btnToggleMultiClick(nil);       // Use requested NEntriesUI for editing (from that method, SavePositionInPanel is called)

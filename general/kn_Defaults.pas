@@ -752,7 +752,7 @@ begin
      // LinkedTagsForQL and LinkedTagsForEL are updated from OnChangeTagsIntrod
 
      NewEntriesAlwaysOnEdLayout:= cb_NewInEL.Checked;
-     EditTagLinkedEntryInSelectedEntryPanel:= cb_VincTagInSel.Checked;
+     EditEntryInSelectedEntryPanel:= cb_VincTagInSel.Checked;
      FirstLinesOfText_MaxLength:= FirstLinesMaxC.Value;
      FirstLinesOfText_MaxLines:= FirstLinesMaxL.Value;
      AutoExpandInPanels:= cb_AutoExp.Checked;
@@ -808,7 +808,7 @@ begin
      LoadPanelConfigEL(pnBR, cb_BRe, cUseBRe, TagsBRe);
 
      cb_NewInEL.Checked:= NewEntriesAlwaysOnEdLayout;
-     cb_VincTagInSel.Checked:= EditTagLinkedEntryInSelectedEntryPanel;
+     cb_VincTagInSel.Checked:= EditEntryInSelectedEntryPanel;
      FirstLinesMaxC.Value:= FirstLinesOfText_MaxLength;
      FirstLinesMaxL.Value:= FirstLinesOfText_MaxLines;
      cb_AutoExp.Checked:= AutoExpandInPanels;

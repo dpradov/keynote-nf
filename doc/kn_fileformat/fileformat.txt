@@ -713,7 +713,7 @@ The values separated by "/" correspond to the different panels, in the following
   
 The stored data are as follows (where QL corresponds to "QueryLayout" and EL to "EditingLayout")
 
-    AO=EnableAdvEditionInSingleEntryNotes|AutoExpandInPanels|ShowNewestEntryAtStartup|NewEntriesAlwaysOnEdLayout|EditTagLinkedEntryInSelectedEntryPanel|
+    AO=EnableAdvEditionInSingleEntryNotes|AutoExpandInPanels|ShowNewestEntryAtStartup|NewEntriesAlwaysOnEdLayout|EditEntryInSelectedEntryPanel|
        EditorInfoBarPos|FirstLinesOfText_MaxLength|FirstLinesOfText_MaxLines|
        Top|Bottom|TLTR|BLBR|TopAutoFromHidden|BottomAutoFromHidden|               <--- [SizeRatiosQL] (ex: 0.1354|0.15|0.5|0.5|0.15|0.15 )
        Top|Bottom|TLTR|BLBR|TopAutoFromHidden|BottomAutoFromHidden|               <--- [SizeRatiosEL]
