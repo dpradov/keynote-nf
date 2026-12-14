@@ -378,7 +378,20 @@ end; // SaveDefaults
 
 procedure LoadDefaults;
 begin
-  if ( App.opt_NoDefaults or ( not fileexists( DEF_FN ))) then exit;
+  if App.opt_NoDefaults  then exit;
+
+  if not fileexists( DEF_FN ) then begin
+    { If there is no .DEF file applicable to the new file being created or loaded—even though one did exist for the previously
+      opened file (specifically for that file, e.g., "MiFile.knt.def")—then DefaultEditorProperties, DefaultNoteAdvOptions,
+      etc., will still hold the default values ​​associated with that previous file.
+      In such cases, we must instead apply the factory default values. This is particularly important for DefaultNoteAdvOptions,
+      as the tags it references are only evaluated against the recognized tags when the file is processed during loading
+      (via DefaultNoteAdvOptions.LoadFromString(...))    }
+
+     InitializeOptionsCustomizableFromLoadDefaults;
+     exit;
+  end;
+
 
   try
     LoadKeyNoteDefaults(

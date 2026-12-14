@@ -63,6 +63,7 @@ const
 
    procedure InitializeKeynote (Form_Main: TForm_Main);
    procedure InitializeOptions;
+   procedure InitializeOptionsCustomizableFromLoadDefaults;
    procedure LoadRicheditLibrary;
    procedure AddSearchModes;
    procedure AddSearchScopes;
@@ -812,6 +813,19 @@ begin
     _LoadedRichEditVersion:= LoadRichEditDLL(RichEditLibraryPath);
 end;
 
+
+procedure InitializeOptionsCustomizableFromLoadDefaults;
+begin
+    // set up default/bult-in values for config options that can be customizable by .DEF files
+    InitializeChrome( DefaultEditorChrome );
+    InitializeFolderEditorProperties( DefaultEditorProperties );
+    InitializeFolderTabProperties( DefaultTabproperties );
+    InitializeDefaultNoteAdvOptions(DefaultNoteAdvOptions);
+    InitializeChrome( DefaultTreeChrome );
+    InitializeFolderTreeProperties( DefaultTreeProperties );
+end;
+
+
 // We want to read LanguageUI before creating Form_Main
 procedure InitializeOptions;
 var
@@ -863,15 +877,10 @@ begin
       InitializeClipOptions( ClipOptions );
       InitializeEditorOptions( EditorOptions );
       InitializeResPanelOptions( ResPanelOptions );
-
-      InitializeChrome( DefaultEditorChrome );
-      InitializeFolderEditorProperties( DefaultEditorProperties );
-      InitializeFolderTabProperties( DefaultTabproperties );
-      InitializeDefaultNoteAdvOptions(DefaultNoteAdvOptions);
-
-      InitializeChrome( DefaultTreeChrome );
       InitializeTreeOptions( KntTreeOptions );
-      InitializeFolderTreeProperties( DefaultTreeProperties );
+
+      InitializeOptionsCustomizableFromLoadDefaults;
+
       //_OLD_NOTE_NAME := DEFAULT_NEW_NOTE_NAME;
 
       _GLOBAL_URLText := '';
