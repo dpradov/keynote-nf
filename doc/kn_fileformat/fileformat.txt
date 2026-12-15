@@ -806,7 +806,7 @@ The stored data are as follows:
 
 
        NNodeUIConfig:   UI=Layout|SizeRatios|PanelCustomize1|....|PanelCustomizeN  or
-	                    UI=Layout|SizeRatios|
+                        UI=Layout|SizeRatios|
 
               Layout:
                     0  (QueryLayout)
@@ -818,7 +818,8 @@ The stored data are as follows:
                   Top|Bottom|TLTR|BLBR|TopAutoFromHidden|BottomAutoFromHidden
 
      PanelCustomizeM:
-	             Panel|=               (if match the configuration in the folder but that panel is not enabled by default in the folder)  or
+                 Panel|=               (if match the configuration in the folder but that panel is not enabled by default in the folder)  or
+                 Panel|X               (if the panel is enabled by default in the folder but it is not used in the node)  or
                  Panel|PanelCustomize
 
                  Panel: TL,TR,BL,BR,Center --> 1,2,3,4,5

@@ -4052,6 +4052,7 @@ var
   PanelCustomizReference: ^TMEPanelCustomization;
   pnl: TNEntriesMainPanel;
   ChangesInCustomiz, ChangesInRatios, DoSave: boolean;
+  DefEnabled, PanelInNode: boolean;
   RatiosStr, PanelStr, PanelCustStr: string;
   SEP: string;
 
@@ -4086,6 +4087,7 @@ begin
 
      PanelCustomizeM:
                  Panel|=               (if match the configuration in the folder but that panel is not enabled by default in the folder)  or
+                 Panel|X               (if the panel is enabled by default in the folder but it is not used in the node)  or
                  Panel|PanelCustomize
 
                  Panel: TL,TR,BL,BR,Center --> 1,2,3,4,5
@@ -4105,6 +4107,31 @@ begin
      Result:= '';
      DoSave:= false;
      SEP:= '';
+
+     // Start by registering the panels that are enabled by default in the folder but are not currently being used on the node
+     PanelCustStr := 'X';
+
+     for pnl := Low(TNEntriesMainPanel) to High(TNEntriesMainPanel) do begin
+         if FQueryLayout then
+            DefEnabled:= FFolder.NoteAdvOptions.DefaultEnabledForQL[pnl]
+         else
+            DefEnabled:= FFolder.NoteAdvOptions.DefaultEnabledForEL[pnl];
+
+         if DefEnabled then begin
+            PanelInNode:= false;
+            for i:= 0 to Length(PanelsConfig)-1 do begin
+                if PanelsConfig[i].Panel = pnl then begin
+                   PanelInNode:= true;
+                   break;
+                end;
+            end;
+            if not PanelInNode then begin
+               DoSave:= true;
+               Result:= Result + SEP + Ord(pnl).ToString + '|' + PanelCustStr;
+               SEP:= '|';
+            end;
+         end;
+     end;
 
      for i:= 0 to Length(PanelsConfig)-1 do begin
          MECustomiz:= PanelsConfig[i].MECustomiz;
@@ -4159,6 +4186,7 @@ var
    PnlUse: TNEntriesPanelUse;
    Config: TFormatSettings;
    PanelConfig: TPanelConfiguration;
+   j, NumDeleted, N: integer;
 
 begin
    Result:= nil;
@@ -4179,6 +4207,7 @@ begin
    }
 
 
+   NumDeleted:= 0;
    Strs:= TStringList.Create;
    try
      try
@@ -4211,6 +4240,16 @@ begin
 
            PanelCustStr:= Strs[i+1];
 
+           if PanelCustStr = 'X' then begin
+             for j:= 0 to Length(Result.PanelsConfig) -1 do
+                 if (Result.PanelsConfig[j] <> nil) and (Result.PanelsConfig[j].Panel = Pnl) then begin
+                    Result.PanelsConfig[j]:= nil;
+                    FreeAndNil(PanelConfig);
+                    inc(NumDeleted);
+                    break;
+                 end;
+           end
+           else
            if PanelCustStr = '=' then begin
               if QueryLayout then
                  PnlUse:= Folder.NoteAdvOptions.DefaultUseForQL[Pnl]
@@ -4223,6 +4262,23 @@ begin
 
            inc(i,2);
        until i >= Strs.Count;
+
+
+       if NumDeleted > 0 then begin
+          N:= Length(Result.PanelsConfig) - NumDeleted;
+          j:= -1;
+          for i:= 0 to N -1 do begin
+             repeat
+                 inc(j);
+                 if (Result.PanelsConfig[j] <> nil) then begin
+                     Result.PanelsConfig[i]:= Result.PanelsConfig[j];
+                     break;
+                 end;
+             until j = Length(Result.PanelsConfig)-1;
+          end;
+          SetLength(Result.PanelsConfig, N);
+       end;
+
 
      except
        On E: Exception do
