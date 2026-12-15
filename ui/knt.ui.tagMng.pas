@@ -225,6 +225,20 @@ begin
       exit;
    end;
 
+
+   { In very unusual situations, I have encountered an exception stating that 'TEdit($.....)' has no parent window" (or something similar).
+     Most likely, the DoExit method of TKntRichEdit is triggered while the window is closing (due to loss of focus upon destruction), at
+     which point the TEdit referenced by cTagSelector.EditorCtrlUI is already in the csDestroying state or has had its handle released.
+     HandleAllocated does not trigger the creation of the handle (it does not go through HandleNeeded).
+     Covers both the case where a handle "never existed" and the case where the handle "has already been destroyed" (DestroyWnd/WM_DESTROY)
+    }
+   if (csDestroying in cTagSelector.EditorCtrlUI.ComponentState) or not cTagSelector.EditorCtrlUI.HandleAllocated then begin
+      IntroducingTagsState:= itNoTags;
+      cTagSelector.EditorCtrlUI := nil;
+      exit;
+   end;
+
+
    Editor:= nil;
    if cTagSelector.EditorCtrlUI is TKntRichEdit then begin
       FTagsMode := tmEdit;
