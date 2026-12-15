@@ -1,7 +1,8 @@
 object Form_NoteEntriesOptions: TForm_NoteEntriesOptions
   Left = 379
   Top = 248
-  HelpContext = 30
+  HelpType = htKeyword
+  HelpKeyword = '125-23'
   BorderStyle = bsDialog
   Caption = '%s panel in %s'
   ClientHeight = 534
@@ -358,6 +359,8 @@ object Form_NoteEntriesOptions: TForm_NoteEntriesOptions
     Top = 424
     Width = 378
     Height = 73
+    HelpType = htKeyword
+    HelpKeyword = '125-12'
     Caption = ' Layout '
     DefaultHeaderFont = False
     HeaderFont.Charset = DEFAULT_CHARSET

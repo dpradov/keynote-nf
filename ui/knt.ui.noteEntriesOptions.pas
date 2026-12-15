@@ -428,10 +428,12 @@ begin
 end;
 
 procedure TForm_NoteEntriesOptions.btn_HelpClick(Sender: TObject);
+var
+  Data: NativeInt;
 begin
-  Application.HelpCommand( HELP_CONTEXT, HelpContext );
+  Data:= NativeInt(PChar('125-23'));
+  Application.HelpCommand( HELP_COMMAND, Data );
 end;
-
 
 
 procedure TForm_NoteEntriesOptions.chkEnabledClick(Sender: TObject);

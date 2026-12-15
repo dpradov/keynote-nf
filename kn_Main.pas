@@ -3119,6 +3119,9 @@ begin
    // -3 -> 20-9   Menu Number -> KeyNote Editor [20]/ 9 (Using bullets and numbered lists)
    // -4 -> 12-1    Menu ResPanel -> KeyNote Screen [12] / Marker: 1
    // -5 -> 40-5   Find All
+   // -6 -> 41-12  Encrypt/Decrypt image[s] ->   Images: compression and encryption
+   // -7 -> 20-11  Plain Text -> RTF format vs Plain text:
+   // -8 -> 33-2   Paste as text -> "Full plain" paste:
    if (Command = HELP_CONTEXT) and (Data < 0) then
        Command:= HELP_COMMAND;
        case Data of
@@ -3127,6 +3130,9 @@ begin
          -3: Data:= NativeInt(PChar('20-9'));
          -4: Data:= NativeInt(PChar('12-1'));
          -5: Data:= NativeInt(PChar('40-5'));
+         -6: Data:= NativeInt(PChar('41-12'));
+         -7: Data:= NativeInt(PChar('20-11'));
+         -8: Data:= NativeInt(PChar('33-2'));
        end;
 
    ActiveKeyNoteHelp_FormHelp(Command, Data);

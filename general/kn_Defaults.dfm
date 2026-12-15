@@ -82,7 +82,7 @@ object Form_Defaults: TForm_Defaults
     Top = 90
     Width = 405
     Height = 320
-    ActivePage = Tab_Advanced
+    ActivePage = Tab_Tree
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText
     Font.Height = -12
@@ -474,6 +474,7 @@ object Form_Defaults: TForm_Defaults
       end
     end
     object Tab_Advanced: TTab95Sheet
+      HelpContext = 126
       Caption = 'Advanced'
       GripAlign = gaLeft
       ImageIndex = -1
@@ -501,6 +502,8 @@ object Form_Defaults: TForm_Defaults
         TabOrder = 0
         TabPosition = tpBottomRight
         object Tab_AdvGral: TTab95Sheet
+          HelpType = htKeyword
+          HelpKeyword = '125-13'
           Caption = 'General'
           GripAlign = gaLeft
           ImageIndex = -1
@@ -533,11 +536,15 @@ object Form_Defaults: TForm_Defaults
             Hint = 
               'If unchecked, Ctrl+Enter, Ctrl+Shift+Enter will be ignored in no' +
               'tes with only one entry (of current folder)'
+            HelpType = htKeyword
+            HelpKeyword = '125-1'
             Caption = 'Enable advanced edition in single-entry notes'
             TabOrder = 2
           end
         end
         object Tab_QL: TTab95Sheet
+          HelpType = htKeyword
+          HelpKeyword = '125-5'
           Caption = 'Query Layout  '
           GripAlign = gaLeft
           ImageIndex = -1
@@ -712,6 +719,8 @@ object Form_Defaults: TForm_Defaults
           end
         end
         object Tab_EL: TTab95Sheet
+          HelpType = htKeyword
+          HelpKeyword = '125-5'
           Caption = 'Editing Layout  '
           GripAlign = gaLeft
           ImageIndex = -1
@@ -880,6 +889,8 @@ object Form_Defaults: TForm_Defaults
           end
         end
         object Tab_Custom: TTab95Sheet
+          HelpType = htKeyword
+          HelpKeyword = '125-13'
           Caption = 'Customization  '
           GripAlign = gaLeft
           ImageIndex = -1

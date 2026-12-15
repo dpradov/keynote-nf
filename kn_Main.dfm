@@ -4149,6 +4149,7 @@ object Form_Main: TForm_Main
     end
     object RTFMPasteAsText: TMenuItem
       Caption = 'Paste as Te&xt'
+      HelpContext = -8
       Hint = 'Paste text from clipboard without formatting'
       OnClick = MMEditPasteAsTextClick
     end
@@ -4179,6 +4180,7 @@ object Form_Main: TForm_Main
     end
     object RTFMPlainText: TMenuItem
       Caption = 'Plain Text'
+      HelpContext = -7
       Hint = 'Convert to plain text or rich text format (RTF)'
       OnClick = RTFMPlainTextClick
     end
@@ -4188,6 +4190,7 @@ object Form_Main: TForm_Main
     end
     object RTFMEntry_: TMenuItem
       Caption = 'Entry'
+      HelpContext = 125
       object RTFMReadOnly: TMenuItem
         Caption = 'Read only'
         OnClick = RTFMReadOnlyClick
@@ -4282,6 +4285,7 @@ object Form_Main: TForm_Main
     end
     object RTFMFold: TMenuItem
       Caption = 'Fold'
+      HelpContext = 123
       Hint = 
         'Collapse selected text or expanded block with markers (Shift: al' +
         'l expanded blocks)'
@@ -4289,6 +4293,7 @@ object Form_Main: TForm_Main
     end
     object RTFMExpand: TMenuItem
       Caption = 'Expand (with markers)'
+      HelpContext = 123
       Hint = 
         'Restore folded text with boundary markers (Shift: all folded blo' +
         'cks)'
@@ -4296,11 +4301,13 @@ object Form_Main: TForm_Main
     end
     object RTFMUnfold: TMenuItem
       Caption = 'Unfold'
+      HelpContext = 123
       Hint = 'Restore folded/collapsed text (Shift: all folded blocks)'
       OnClick = RTFMUnfoldClick
     end
     object RTFMTags: TMenuItem
       Caption = 'Tags...'
+      HelpContext = 122
       OnClick = RTFMTagsClick
     end
     object N19: TMenuItem
@@ -4330,6 +4337,7 @@ object Form_Main: TForm_Main
     end
     object RTFMEncryptImg: TMenuItem
       Caption = 'Encrypt/Decrypt image[s]'
+      HelpContext = -6
       Hint = 
         'Selected image[s] will be saved encrypted/decrypted (if no selec' +
         'tion: all images in editor)  (Consider also INI option '#39'ImgAllow' +
@@ -5398,6 +5406,7 @@ object Form_Main: TForm_Main
     end
     object TVLinkedNode_: TMenuItem
       Caption = 'Linked Node'
+      HelpContext = 29
       object TVInsertLinkedNode: TMenuItem
         Action = actTVInsertLinkedNode
       end
