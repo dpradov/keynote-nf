@@ -233,11 +233,10 @@ Changes in 3.0.0 .01    (XX dec 2026)
 
 * Simplification of the editor context menu (EditorOptions.MenuReduced / Shift+Right-click) [#864]
   - Removed "Folder Properties..." from editor context menu
-  - The "Delete" entry is removed.
   - A new option has been added to provide a more streamlined menu by default: 
     [EditorOptions] MenuReduced [Default: 1].
     If set to (1), the context menu will hide:
-      "Undo", "Repeat", "Lookup in WordWeb", "Expand (with markers)", "Tags", "Select All", and "Word Wrap"
+      "Undo", "Repeat", "Delete", "Lookup in WordWeb", "Expand (with markers)", "Tags", "Select All", and "Word Wrap"
     The full menu (with all options) can be accessed by pressing Shift + Right-click.
 
   - Hide the "Reading from Right to Left (RTL)" option from the editor's context menu when it is not needed

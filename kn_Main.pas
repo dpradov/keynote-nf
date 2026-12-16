@@ -228,6 +228,7 @@ type
     RTFMCopy: TMenuItem;
     RTFMPaste: TMenuItem;
     RTFMPasteAsText: TMenuItem;
+	RTFMDelete: TMenuItem;
     N19: TMenuItem;
     RTFMWordwrap: TMenuItem;
     N20: TMenuItem;
@@ -8691,6 +8692,7 @@ begin
     MMEditDelete.Enabled := EditorNotRO;
     RTFMPaste.Enabled := EditorNotRO;
     RTFMPasteAsText.Enabled := EditorNotRO;
+	RTFMDelete.Enabled := EditorNotRO;
 
     if Sender.PlainText and not ConsiderAllOnPlainText then exit;
 
@@ -8821,10 +8823,11 @@ procedure TForm_Main.Menu_RTFPopup(Sender: TObject);
 var
   ShowAll: boolean;
 begin
-    // Undo, Repeat, "Lookup in WordWeb", "Expand (with markers)", "Tags", "Select All","Word Wrap"
+    // Undo, Repeat, Delete, "Lookup in WordWeb", "Expand (with markers)", "Tags", "Select All","Word Wrap"
     ShowAll:= not EditorOptions.MenuReduced or ShiftDown;
     RTFMUndo.Visible:= ShowAll;
     RTFMRepeatCmd.Visible:= ShowAll;
+	RTFMDelete.Visible:= ShowAll;
     RTFMWordWeb.Visible:= ShowAll;
     RTFMExpand.Visible:= ShowAll;
     RTFMTags.Visible:= ShowAll;
