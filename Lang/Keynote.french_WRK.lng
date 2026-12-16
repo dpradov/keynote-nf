@@ -1408,6 +1408,13 @@ Menu_RTF.RTFMWordWeb.Hint=Look up word in WordWeb thesaurus
 (!)Menu_RTF.RTFMEntry_.RTFMHdWh.Hint=Toggle between showing only the headers or all the content (Ctrl: On selected entry and all created before it)
 (!)Menu_RTF.RTFMEntry_.RTFMDeleteEntry.Caption=Delete
 (!)Menu_RTF.RTFMEntry_.RTFMDeleteEntry.Hint=Delete selected entry
+(!)Menu_RTF.RTFMEntry_.RTFMAddEntry.Caption=Add new entry
+(!)Menu_RTF.RTFMEntry_.RTFMAddEntry.Hint=Jump to an empty editor; as soon as an edit is made, a new entry will be created  (Ctrl+Shift+Enter)
+(!)Menu_RTF.RTFMEntry_.RTFMEditEntry.Caption=Edit entry
+(!)Menu_RTF.RTFMEntry_.RTFMEditEntry.Hint=Edit selected entry  (Enter or Shift+Enter)
+(!)Menu_RTF.RTFMEntry_.RTFMSwLayout.Hint=Switch between Query and Editing Layout  (Ctrl+Enter)
+(!)Menu_RTF.RTFMEntry_.RTFMPanelOpt.Caption=Multi-Entry Panel options...
+(!)Menu_RTF.RTFMEntry_.RTFMPanelOpt.Hint=Display Multi-Entry panel options
 (!)Menu_RTF.RTFMFold.Caption=Fold
 (!)Menu_RTF.RTFMFold.Hint=Collapse selected text or expanded block with markers (Shift: all expanded blocks)
 (!)Menu_RTF.RTFMExpand.Caption=Expand (with markers)
@@ -2103,6 +2110,68 @@ Button_Cancel.Caption=Annuler
 (!)Button_Prev.Caption=&Previous Tip
 
 [TKntNoteUI]
+
+[TKntNoteEntriesUI]
+(!)pnlButtons.btnNextEntry.Hint=Next entry
+(!)pnlButtons.btnPrevEntry.Hint=Previous entry
+(!)pnlButtons.btnOptions.Hint=Displays the panel options dialog box
+
+[TForm_NoteEntriesOptions]
+(!)btn_OK.Caption=OK
+(!)btn_Cancel.Caption=Cancel
+(!)btn_Cancel.Hint=Discard changes and close dialog box
+(!)btn_Help.Caption=Help
+(!)gbDisplay.Caption= Display 
+(!)gbDisplay.lbl10.Caption=Display for each entry:
+(!)gbDisplay.lbl10.Hint=Display initially, by default, for each entry
+(!)gbDisplay.lbl7.Caption=Entry Header:
+(!)gbDisplay.lbl3.Caption=Folded text:
+(!)gbDisplay.cb_CompHd.Caption=Compact
+(!)gbDisplay.cb_CompHd.Hint=Show entries with less spacing
+(!)gbDisplay.CB_DescOrd.Caption=Descending order
+(!)gbDisplay.CB_DescOrd.Hint=Entries are displayed in descending order according to their creation date (most recent at the top)
+(!)gbDisplay.cb_HTags.Caption=Tags
+(!)gbDisplay.cb_HTags.Hint=Displays entry tags
+(!)gbDisplay.cb_HDate.Caption=Date
+(!)gbDisplay.cb_HDate.Hint=Display the date the entry was created
+(!)gbDisplay.cb_HTime.Caption=Time
+(!)gbDisplay.cb_HTime.Hint=Display the time the entry was created
+(!)gbDisplay.cb_HLine.Caption=Line
+(!)gbDisplay.cb_HLine.Hint=Displays a line at the beginning of the header
+(!)gbDisplay.cbFoldedText.Items.Strings=Keep unchanged\^Unfold\^Remove All
+(!)gbFilter.Caption= Filter entries / content 
+(!)gbFilter.Label3.Caption=With TEXT:
+(!)gbFilter.lbl4.Caption=TAGs
+(!)gbFilter.lbl9.Caption=Without:
+(!)gbFilter.lbl9.Hint=Exclude text/entries with ANY of the selected tags
+(!)gbFilter.lbl8.Caption=With:
+(!)gbFilter.lbl8.Hint=Include text/entries with ALL or ANY of the selected tags
+(!)gbFilter.cbType.Hint=Select type of search to perform
+(!)gbFilter.chkWholeWords.Caption=Whole words only
+(!)gbFilter.chkWholeWords.Hint=Consider only complete words
+(!)gbFilter.chkCaseSens.Caption=Match case
+(!)gbFilter.chkCaseSens.Hint=Distinguish between lowercase and uppercase letters
+(!)gbFilter.cbTagFindMode.Items.Strings=ALL\^ANY
+(!)gbFilter.chkExcerpts.Caption=Show Excerpts
+(!)gbFilter.chkExcerpts.Hint=Show only excerpts satisfying the filter condition
+(!)gbFilter.chkTagsText.Caption=Consider text of entries
+(!)gbFilter.chkTagsText.Hint=Tags will be searched for in the entries' text
+(!)gbFilter.chkHidden.Caption=Consider Hidden
+(!)gbFilter.chkHidden.Hint=Consider hidden entries
+(!)gbFilter.chkEnabled.Caption=Enabled
+(!)gbFilter.chkEnabled.Hint=Enable filter (Ctrl+Click: Reapply)
+(!)gbFilter.chkApplyAll.Caption=Apply to all panels
+(!)gbFilter.chkApplyAll.Hint=Apply the filter to all the panels in this layout
+(!)btnRestoreDef.Caption=Restore Defaults in Panel
+(!)btnRestoreDef.Hint=Reset the configuration (display, filter) of %s panel in %s to the folder defaults
+(!)gbLayout.Caption= Layout 
+(!)gbLayout.lTL.Caption=TL
+(!)gbLayout.lTR.Caption=TR
+(!)gbLayout.lBL.Caption=BL
+(!)gbLayout.lBR.Caption=BR
+(!)gbLayout.lC.Caption=C
+(!)gbLayout.chkResetSizes.Caption=Reset Panel Sizes
+(!)gbLayout.chkResetSizes.Hint=Restore the width/height ratio of the panels in this note to the default for %s of the current folder
 
 [TKntTreeUI]
 
