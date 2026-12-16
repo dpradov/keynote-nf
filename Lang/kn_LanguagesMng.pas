@@ -175,6 +175,7 @@ begin
                  if FreeLocalizer.LanguageFile <> path + FN then begin
                     FreeLocalizer.LanguageFile:= path + FN;
                     DefineStringConst;
+                    DefineStringConst2;
                     AddSearchModes;
                     AddSearchScopes;
                     AddSearchChkModes;
