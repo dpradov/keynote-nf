@@ -77,7 +77,7 @@ Changes in 3.0.0 .01    (XX dec 2026)
     If the atomic operation is not possible for any reason, the target file (FN) is copied (not moved) to the backup
   folder (BakFN), and the newly saved file (TmpFN) is then moved to the location of the target file (FN), effectively
   replacing it.  
-    The ReplaceFile operation can be performed atomically if the backup folder, the folder containing the target
+    * NOTE: The ReplaceFile operation can be performed atomically if the backup folder, the folder containing the target
   file (FN), and the temporary folder all reside on the same volume (since the operation is carried out via renaming).
   If this condition is not met, the atomic operation will fail, and KeyNote NF will fall back to the copy-and-rename
   echanism. In either case, there should no longer be any issues with Dropbox (or similar applications), as the

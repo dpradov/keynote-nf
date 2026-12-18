@@ -686,14 +686,16 @@ begin
      end
      else begin
         // FN intact -> retry using MoveFileEx and CopyFile
-        if not CheckFileIsLocked(FN, TmpFN, KntFile) then begin
+        if (BakFN <> '') and not CheckFileIsLocked(FN, TmpFN, KntFile) then begin
            if CopyFile_n (FN, BakFN, 3) then    // Backup done
               DoRenameTempFile:= True
            else begin
-              if (pBackup = nil) or (App.DoMessageBox(Format(GetRS(sFileM21), [LastError, SysErrorMessage(LastError), tmpFN]), mtWarning, [mbYes,mbNo]) = mrYes) then
+              if (App.DoMessageBox(Format(GetRS(sFileM21), [LastError, SysErrorMessage(LastError), tmpFN]), mtWarning, [mbYes,mbNo]) = mrYes) then
                  DoRenameTempFile:= True;       // Save without creating a backup copy
            end;
-        end;
+        end
+        else
+           DoRenameTempFile:= True;
      end;
 
      if DoRenameTempFile then
@@ -864,7 +866,8 @@ begin
       bakFN:= '';
       LastError := GetLastError;
      {$IFDEF KNT_DEBUG}
-      Log.Add('Backup and replace failed; code ' + IntToStr(LastError));
+      if LastError <> 0 then
+         Log.Add('Backup and replace failed; code ' + IntToStr(LastError));
      {$ENDIF}
    end;
 end;
