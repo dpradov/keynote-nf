@@ -92,7 +92,7 @@ type
 
     TimerInfoPanel: TTimer;
 
-   {$IFDEF KNT_DEBUG}
+   {$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
     FDBGEntriesUI: TKntNoteEntriesUIArray;
    {$ENDIF}
 
@@ -188,7 +188,7 @@ type
     function EntryIsContainedInTagLinkedPanels(NEntry: TNoteEntry): boolean;
 
 
-   {$IFDEF KNT_DEBUG}
+   {$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
     function GetDBG_NEntriesUI(): TKntNoteEntriesUIArray;
    {$ENDIF}
 
@@ -1530,7 +1530,7 @@ end;
 
 
 
-{$IFDEF KNT_DEBUG}
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
 function TKntNoteUI.GetDBG_NEntriesUI(): TKntNoteEntriesUIArray;
 var
   p: TNEntriesPanel;
@@ -2365,7 +2365,7 @@ begin
    end;
 
 
-{$IFDEF KNT_DEBUG}
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
    GetDBG_NEntriesUI;
 {$ENDIF}
 

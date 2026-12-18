@@ -361,7 +361,7 @@ function GetLinkAtCursor(Editor: TRxRichEdit; var URL: string; var TextURL: stri
                           var LeftE, RightE: integer; SelectURL: boolean= true): boolean; forward;
 
 
-{$IFDEF KNT_DEBUG}
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
 function GetDebugRTFTextPlain(str: AnsiString): AnsiString; forward;
 function GetDebugRTFText(str: String): String; forward;
 {$ENDIF}
@@ -426,7 +426,7 @@ const
 
 
 
-{$IFDEF KNT_DEBUG}
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
 function GetDebugRTFTextPlain(str: AnsiString): AnsiString;
 begin
   Result:= StringReplace(str, KNT_RTF_HIDDEN_MARK_L_CHAR,            '[', [rfReplaceAll]);
@@ -1680,7 +1680,7 @@ var
    ImagesMode: TImagesMode;
    ReconsiderImageDimensionsGoalBAK: boolean;
    ContainsTables: boolean;
-{$IFDEF KNT_DEBUG}
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
    rtfPlainDbg: AnsiString;
    rtfDbg: String;
 {$ENDIF}
@@ -1801,7 +1801,7 @@ begin
 
   Log_StoreTick('PrepareRTFtoBeFolded - BEGIN', 4, +1);
 
-{$IFDEF KNT_DEBUG}
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
    rtfDbg:= GetDebugRTFText(RTFin);
 {$ENDIF}
 
@@ -1873,7 +1873,7 @@ begin
      RTFAux.SelStart:= Length(NFHDR_ID);
      RTFAux.SelAttributes.Color:= clBlack;
 
-{$IFDEF KNT_DEBUG}
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
      rtfDbg:= GetDebugRTFText(RTFAux.RtfText);
 {$ENDIF}
 
@@ -2216,7 +2216,7 @@ var
    ImagesMode: TImagesMode;
    ReconsiderImageDimensionsGoalBAK: boolean;
    ProcessedTables: boolean;
-{$IFDEF KNT_DEBUG}
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
    rtfPlainDbg: AnsiString;
    rtfDbg: string;
 {$ENDIF}
@@ -2529,7 +2529,7 @@ begin
      pIplain_Last1stLevelBlock:= 0;
      Num1stLevelBlocks:= 0;
 
-{$IFDEF KNT_DEBUG}
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
      rtfPlainDbg:= GetDebugRTFTextPlain(TextPlain);
      rtfDbg:= GetDebugRTFText(RTFAux.RtfText);
 {$ENDIF}
@@ -2637,7 +2637,7 @@ begin
 
   // From this point on we do not need to use the RichEdit control, we can work with the RTFIn string
 
-{$IFDEF KNT_DEBUG}
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
      rtfDbg:= GetDebugRTFText(RTFin);
 {$ENDIF}
 
