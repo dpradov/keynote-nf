@@ -1226,15 +1226,11 @@ var
 
    function GetContentToAssign(NEntry: TNoteEntry; DefaultContentInME: TContentInMultiEntryMode; IgnoreIsHidden: boolean = false): TContentInMultiEntryMode;
    begin
-      if (NEntry.IsHidden) and not IgnoreIsHidden then
+      if (NEntry.IsHidden) and (not IgnoreIsHidden or (ActiveFile.EncryptedContentMustBeHidden and NEntry.IsEncrypted)) then
          Result:= cmHidden
       else
-      if (NEntry.IsEncrypted and ActiveFile.EncryptedContentMustBeHidden) then begin
-         if ActiveFile.HideEncryptedNodesAndEntries then
-            Result:= cmHidden
-         else
-            Result:= cmOnlyHeader;
-      end
+      if (NEntry.IsEncrypted and ActiveFile.EncryptedContentMustBeHidden) then
+         Result:= cmOnlyHeader
       else
       if Mode = meMultiEntry then
          Result:= DefaultContentInME
@@ -3288,7 +3284,12 @@ end;
 
 function TKntNoteEntriesUI.EntryShownIsVisible(iEntry: integer): boolean;
 begin
-   Result:= (FEntriesShown[iEntry].Content <> cmHidden) and (EntryShownFiltered(iEntry) <> fFilteredOut);
+   Result:= (FEntriesShown[iEntry].Content <> cmHidden) and
+
+            (not ActiveFile.HideEncryptedNodesAndEntries or
+               not (ActiveFile.EncryptedContentMustBeHidden and FEntriesShown[iEntry].NEntry.IsEncrypted) )   and
+
+            (EntryShownFiltered(iEntry) <> fFilteredOut);
 end;
 
 function TKntNoteEntriesUI.EntryShownIsBeingDisplayed(iEntry: integer): boolean;

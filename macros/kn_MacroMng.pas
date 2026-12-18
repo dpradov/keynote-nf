@@ -559,11 +559,8 @@ begin
   screen.Cursor := crAppStart;
   SelectStatusbarGlyph( true );
 
-  try
-    if not ActiveEditor.Focused then          // Can be Scratchpad editor
-       ActiveFolder.Editor.SetFocus;
-  except
-  end;
+  if not ActiveEditor.Focused then          // Can be Scratchpad editor
+     ActiveFolder.SetFocusOnNoteEditor;
 
   LastMacroFN := ExtractFilename( Macro.FileName );
   Form_Main.MMToolsMacroRunLast.Hint := Format(GetRS(sMacM20), [LastMacroFN]);

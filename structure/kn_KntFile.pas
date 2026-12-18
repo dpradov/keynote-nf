@@ -2721,7 +2721,7 @@ begin
        if not FromEncryptedContent then begin
           Note:= TNote.Create;
           fNotes.Add(Note);
-          NoteSelEntryID:= -1;
+          NoteSelEntryID:= 0;   // The default value should be 0. In fact, in TKntFile.Save -> WriteNote, the value of the SelEntry ID is not saved when it is equal to 0
           NEntry:= nil;
        end;
        continue;
@@ -2828,10 +2828,10 @@ begin
         if ( key = _RelativeVirtualFN ) then
           RelativeVirtualFN := TryUTF8ToUnicodeString(s)
         else
-        if ( key = _NoteSelEntry ) then
-           if _SAVE_RESTORE_CARETPOS then begin
-              NoteSelEntryID:= StrToUIntDef(s, 0)
-           end
+        if ( key = _NoteSelEntry ) then begin
+           if _SAVE_RESTORE_CARETPOS then
+              NoteSelEntryID:= StrToUIntDef(s, 0);
+        end
         else
         if ( key = _NEntrySelStart ) then begin
             if _SAVE_RESTORE_CARETPOS then

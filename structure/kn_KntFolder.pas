@@ -509,6 +509,8 @@ begin
         myFolder.TreeUI.NewNode(tnTop, nil, '', true );
 
         App.ActivateFolder(myFolder);
+        if CanFocus then
+           myFolder.SetFocusOnNoteEditor;
 
       end;
 

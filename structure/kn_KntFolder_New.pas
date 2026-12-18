@@ -93,6 +93,7 @@ uses
    kn_Chest,
    kn_Main,
    knt.App,
+   knt.ui.TagMng,
    knt.RS;
 
 
@@ -248,6 +249,7 @@ begin
   myTabProperties.ImageIndex := pred( Combo_Icons.ItemIndex );
 
   Form_Defaults := TForm_Defaults.Create(Form_Main);
+  TagMng.OfferTagSelectorInModalForm(True, Form_Defaults);
   try
     Form_Defaults.myCurrentFileName:= '';
     if assigned(ActiveFile) and (ActiveFile.FileName <> '') then
@@ -278,6 +280,7 @@ begin
       Combo_Icons.ItemIndex := succ( myTabProperties.ImageIndex );
     end;
   finally
+    TagMng.OfferTagSelectorInModalForm(false, nil);
     Form_Defaults.Free;
   end;
 end; // ExecuteEditProperties
