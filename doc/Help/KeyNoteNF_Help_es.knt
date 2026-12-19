@@ -22833,8 +22833,7 @@ Vea {{\cf0\ul{\field{\*\fldinst{HYPERLINK "file:///<123|2308|0|2"}}{\fldrslt{C\u
 %*
 GI=125
 ND=Entradas de una nota
-LM=1312261518
-SS=28910
+LM=1912261445
 %.
 DC=0712262045
 %:
@@ -22886,17 +22885,17 @@ DC=0712262045
 \cf0\b0\fs20\par
 Desde la versi\'f3n 2.0.0, el modelo interno de KeyNote NF contemplaba que cada nota pudiera estar compuesta por m\'faltiples "entradas". A partir de la versi\'f3n 3.0.0, se han realizado los ajustes necesarios para permitir la creaci\'f3n de m\'e1s de una entrada, de modo que las b\'fasquedas y otras funcionalidades (como la exportaci\'f3n, los hiperv\'ednculos, etc.) tengan en cuenta y admitan la existencia de m\'faltiples entradas.\par
 \par
-Ahora es posible crear varias entradas por nota; cada una de ellas puede comportarse, en esencia, como una nota convencional y convertirse entre formato RTF y texto sin formato. Todas conservan las funcionalidades existentes, como la inclusi\'f3n de im\'e1genes y bloques de texto plegables. Adem\'e1s, es posible configurarlas como ocultas o de solo lectura, cifrarlas de forma individual o asignarles etiquetas propias.\par
+Ahora es por tanto posible crear varias entradas por nota; cada una de ellas puede comportarse, en esencia, como una nota convencional y convertirse entre formato RTF y texto sin formato. Todas conservan las funcionalidades existentes, como la inclusi\'f3n de im\'e1genes y bloques de texto plegables. Adem\'e1s, es posible configurarlas como ocultas o de solo lectura, cifrarlas de forma individual o asignarles etiquetas propias.\par
 \par
 Casi tan importante como la posibilidad de contar con varias entradas es la forma en que estas pueden crearse y consultarse, mediante dise\'f1os (layouts), etiquetas y paneles personalizables que permiten trabajar tanto en modo de entrada \'fanica como de entradas m\'faltiples:\par
 \par
-Es posible visualizar o editar las entradas de una nota utilizando hasta 5 paneles simult\'e1neamente, identificados en la interfaz de la aplicaci\'f3n seg\'fan su ubicaci\'f3n: TL (Top Left, superior izquierda), TR (Top Right, superior derecha), C (centro), BL (Bottom Left, inferior izquierda) y BR (Bottom Right, inferior derecha). Estos paneles pueden cambiar redimensionarse, ocultarse o incluso maximizarse, utilizando dos configuraciones de dise\'f1o disponibles: "Dise\'f1o de consulta" (Query Layout, QL) y "Dise\'f1o de edici\'f3n" (Editing Layout, EL). Ambos permiten editar la nota, pero presentan su contenido de formas distintas mediante el uso de los paneles. Esta configuraci\'f3n puede definirse por carpeta y personalizarse para cada nodo.\par
+Es posible visualizar o editar las entradas de una nota utilizando hasta 5 paneles simult\'e1neamente, identificados en la interfaz de la aplicaci\'f3n seg\'fan su ubicaci\'f3n: TL (Top Left, superior izquierda), TR (Top Right, superior derecha), C (centro), BL (Bottom Left, inferior izquierda) y BR (Bottom Right, inferior derecha). Estos paneles pueden redimensionarse, ocultarse o incluso maximizarse, utilizando dos configuraciones de dise\'f1o disponibles: "Dise\'f1o de consulta" (Query Layout, QL) y "Dise\'f1o de edici\'f3n" (Editing Layout, EL). Ambas configuraciones permiten editar la nota, pero presentan su contenido de formas distintas mediante el uso de los paneles. Esta configuraci\'f3n puede definirse por carpeta y personalizarse para cada nodo.\par
 \par
-Cada panel puede vincularse \f1\emdash mediante la configuraci\f0\'f3n (por carpeta y dise\'f1o)\f1\emdash  a una o m\f0\'e1s etiquetas, de modo que en dicho panel solo se muestren las entradas que contengan dichas etiquetas. Cuando se crean nuevas entradas desde paneles vinculados a etiquetas, estas se asignan autom\'e1ticamente a las nuevas entradas. Asimismo, es posible modificar las etiquetas de una entrada, entre otras opciones.\par
+Cada panel puede vincularse \f1\emdash mediante la configuraci\f0\'f3n (por carpeta y dise\'f1o)\f1\emdash  a una o m\f0\'e1s etiquetas, de modo que en \'e9l solo se muestren las entradas que contengan dichas etiquetas. Cuando se crean nuevas entradas desde paneles vinculados a etiquetas, estas se asignan autom\'e1ticamente a las nuevas entradas. Asimismo, es posible modificar las etiquetas de una entrada, entre otras opciones.\par
 \par
-Cada panel puede mostrar una o varias entradas. Cuando un panel muestra varias entradas, cada una de ellas puede incluir un encabezado, ocultarse, contraerse, ordenarse por fecha de creaci\'f3n (en orden ascendente o descendente), etc.\par
+Cada panel puede mostrar una o varias entradas, seg\'fan el modo en que se encuentre. Cuando un panel muestra varias entradas, cada una de ellas puede incluir un encabezado, ocultarse, contraerse, ordenarse por fecha de creaci\'f3n (en orden ascendente o descendente), etc.\par
 \par
-Tambi\'e9n es posible aplicar filtros a un panel \f1\emdash basados \u8203?\u8203?en gran medida en el motor de b\f0\'fasqueda actual\f1\emdash , de modo que solo se muestren las entradas que cumplan con dichos filtros. Este filtrado permite visualizar fragmentos, haciendo visibles \f0\'fanicamente las partes que cumplen con la condici\'f3n dentro de las entradas correspondientes, con el texto resaltado (de forma similar a como ocurre en el panel de b\'fasqueda). Es posible saltar desde una posici\'f3n dentro de un fragmento a esa misma posici\'f3n en la entrada completa \f1\emdash ya sea en el mismo panel o en otro distinto, dentro de la misma disposici\f0\'f3n o en una diferente\f1\emdash , y viceversa. Asimismo, un panel que contiene m\f0\'faltiples entradas puede configurarse para que los bloques plegados aparezcan expandidos o eliminados.\par
+Tambi\'e9n es posible aplicar filtros a un panel \f1\emdash basados \u8203?\u8203?en gran medida en el motor de b\f0\'fasqueda actual\f1\emdash , de modo que solo se muestren las entradas que cumplan con dichos filtros. Este filtrado permite visualizar fragmentos, haciendo visibles \f0\'fanicamente las partes que cumplen con la condici\'f3n dentro de las entradas correspondientes, con el texto resaltado (de forma similar a como ocurre en el panel de b\'fasqueda). Es posible saltar desde una posici\'f3n dentro de un fragmento a esa misma posici\'f3n en la entrada completa \f1\emdash ya sea en el mismo panel o en otro distinto, dentro de\f0\lang3082 l dise\'f1o activo o en el otro\f1\lang1033\emdash , y viceversa. Asimismo, un panel que contiene m\f0\'faltiples entradas puede configurarse para que los bloques plegados aparezcan expandidos o eliminados.\par
 Estas opciones tambi\'e9n pueden aplicarse a notas individuales, permitiendo filtrar su contenido o mostrarlo con los bloques plegados expandidos o eliminados.\par
 \par
 Nota: Todas estas \b nuevas funcionalidades vienen desactivadas por defecto\b0  para evitar su uso accidental, as\'ed como un comportamiento inesperado de algunos de los nuevos atajos de teclado.\par
@@ -22917,14 +22916,14 @@ En mi trabajo, llevo a\'f1os generando documentaci\'f3n para proyectos y, a vece
 
 \pard\sb160 Por supuesto, m\'e1s all\'e1 del \'e1mbito inform\'e1tico, esto puede tener muchos otros usos: es posible emplear un panel para mantener un breve resumen del contenido de cualquier nota; un escritor, por ejemplo, podr\'eda guardar en un panel fragmentos relacionados con un personaje o lugar espec\'edfico, mientras escribe desde otro panel, lo que le podr\'eda ayudar a mantener la coherencia en la historia mientras lo hace.\par
 
-\pard\sb40 Podr\'eda tambi\'e9n emplear entradas m\'faltiples en una nota que use a modo de diario sobre un determinado asunto, en el que registre avances peri\'f3dicamente, tal vez apuntes mantenidas en reuniones, y le sea conveniente poder ocultar o contraer los apuntes de algunos d\'edas; tal vez le interese poder tener a mano los apuntes previos en los que se hizo referencia a un determinado tema o acuerdo. Podr\'eda usar un panel en el que aparezcan filtradas todas las entradas de esos d\'edas previos, mostrando \'fanicamente los p\'e1rrafos que referencian ese tema (resalt\'e1ndolo dentro del mismo), al tiempo que desde otro panel puede estar registrando apuntes de una nueva reuni\'f3n sobre ese mismo asunto (y por tanto dentro de la misma nota).\par
-No son m\'e1s que algunas de muchas posibilidades\par
+\pard\sb40 Podr\'eda tambi\'e9n emplear entradas m\'faltiples en una nota que use a modo de diario sobre un determinado asunto, en el que registre avances peri\'f3dicamente, tal vez apuntes mantenidos en reuniones, y le sea conveniente poder ocultar o contraer los apuntes de algunos d\'edas; igualmente, puede querer tener a mano los apuntes previos en los que se hizo referencia a un determinado tema o acuerdo. Podr\'eda usar un panel en el que aparezcan filtradas todas las entradas de esos d\'edas previos, mostrando \'fanicamente los p\'e1rrafos que referencian ese tema (resalt\'e1ndolo dentro del mismo), al tiempo que desde otro panel puede estar registrando apuntes de una nueva reuni\'f3n sobre ese mismo asunto (y por tanto dentro de la misma nota).\par
+No son m\'e1s que algunas de muchas posibilidades.\par
 
 \pard\par
 \par
 \cf3\b\v\fs24\'11B2\'12\v0 Configuraci\'f3n de la interface\par
 \cf0\b0\fs20\par
-Para poder utilizar esta nueva funcionalidad, inicialmente deshabilitada, debe habilitarla mediante opci\'f3n "Habilitar edici\'f3n avanzada en notas de una \'fanica entrada", en la pesta\'f1a "Avanzado", dentro de {\ul{\field{\*\fldinst{HYPERLINK "file:///<32|0|0"}}{\fldrslt{Propiedades de la carpeta}}}}\f0\fs20  (\cf4\b F4\cf0\b0 ).\par
+Para poder utilizar esta nueva funcionalidad, inicialmente deshabilitada, debe marcar la opci\'f3n "Habilitar edici\'f3n avanzada en notas de una \'fanica entrada", en la pesta\'f1a "Avanzado", dentro de {\ul{\field{\*\fldinst{HYPERLINK "file:///<32|0|0"}}{\fldrslt{Propiedades de la carpeta}}}}\f0\fs20  (\cf4\b F4\cf0\b0 ).\par
 \par
 Esta funcionalidad se basa en una serie de nuevos elementos de la interface, sencillos, pero que debe conocer. Para que le sea de la m\'e1xima utilidad es importante que personalice la interface, adapt\'e1ndola a su flujo de trabajo personal. Una vez que haya le\'eddo la informaci\'f3n aqu\'ed expuesta, le sugiero crear una copia de prueba de uno de sus archivos personales y experimentar con distintas combinaciones de paneles, etiquetas y otros elementos. Esto le ayudar\'e1 a familiarizarse con las opciones disponibles y a determinar qu\'e9 configuraci\'f3n se ajusta mejor a su forma de trabajar. Si bien la interfaz es altamente personalizable, parte de una configuraci\'f3n base que se aplica a nivel de carpeta.\par
 \par
@@ -22934,19 +22933,19 @@ Vea tambi\'e9n: {\ul{\field{\*\fldinst{HYPERLINK "file:///<80|6344|0|1"}}{\fldrs
 
 \pard\sa100\cf3\b\v\fs22\'11B3\'12\v0 Dise\'f1os de interfaz (layouts)\fs20\par
 
-\pard\cf0\b0 En versiones anteriores, la interfaz dentro de cada carpeta consist\'eda, fundamentalmente, en un {\ul{\field{\*\fldinst{HYPERLINK "file:///<12|0|0"}}{\fldrslt{panel de \'e1rbol y un panel de edici\'f3n}}}}\f0\fs20 . El panel de edici\'f3n muestra el contenido del nodo (nota) seleccionado en el panel de \'e1rbol, permiti\'e9ndote visualizarlo y editarlo.\par
+\pard\cf0\b0 En versiones anteriores, la interfaz dentro de cada carpeta consist\'eda, fundamentalmente, en un {\ul{\field{\*\fldinst{HYPERLINK "file:///<12|0|0"}}{\fldrslt{panel de \'e1rbol y un panel de edici\'f3n}}}}\f0\fs20 . El panel de edici\'f3n muestra el contenido del nodo (nota) seleccionado en el panel de \'e1rbol, permitiendo visualizarlo y editarlo.\par
 \par
-Anteriormente, solo era posible interactuar \f1\emdash visualizar o editar\emdash  con la entrada principal de cada nota. Ahora, cada nota puede contener m\f0\'faltiples entradas, cada una con su propio conjunto de etiquetas. Esto te permite crear entradas auxiliares o de trabajo; por ejemplo, entradas que resuman o caractericen la nota en su conjunto, o que recopilen cuestiones que requieran un desarrollo posterior.\par
-Dada la distinta finalidad de cada una, puede resultar \'fatil ocultar algunas de estas entradas de forma predeterminada, mostr\'e1ndolas \'fanicamente cuando est\'e9s trabajando activamente en la nota.\par
+Anteriormente, solo era posible interactuar \f1\emdash visualizar o editar\emdash  con la entrada principal de cada nota. Ahora, cada nota puede contener m\f0\'faltiples entradas, cada una con su propio conjunto de etiquetas. Esto le permite crear entradas auxiliares o de trabajo; por ejemplo, entradas que resuman o caractericen la nota en su conjunto, o que recopilen cuestiones que requieran un desarrollo posterior.\par
+Dada la distinta finalidad de cada una, puede resultar \'fatil ocultar algunas de estas entradas de forma predeterminada, mostr\'e1ndolas \'fanicamente cuando est\'e9 trabajando activamente en la nota.\par
 \par
-Este concepto introduce dos dise\'f1os de interfaz distintos, configurables para cada carpeta: el \b "Dise\'f1o de consulta" (Query Layout)\b0  y el \b "Dise\'f1o de edici\'f3n" (Editing Layout)\b0 .\par
+Este concepto introduce dos dise\'f1os de interfaz distintos, configurables para cada carpeta: el \b "Dise\'f1o de consulta" (Query Layout, QL)\b0  y el \b "Dise\'f1o de edici\'f3n" (Editing Layout, EL)\b0 .\par
 \par
-Cada dise\'f1o permite elegir qu\'e9 paneles mostrar (de entre las opciones disponibles) y define la funci\'f3n espec\'edfica de cada uno. Es posible editar la nota desde cualquiera de los dos dise\'f1os.\par
+Cada dise\'f1o permite elegir qu\'e9 paneles mostrar (de entre las opciones disponibles) y define la funci\'f3n espec\'edfica de cada uno. Desde cualquiera de los dos dise\'f1os se permite puede editar la nota.\par
 Al acceder a un nodo por primera vez durante una sesi\'f3n, este se presenta utilizando la configuraci\'f3n del "Dise\'f1o de consulta", un formato pensado principalmente para visualizar o consultar el contenido del nodo.\par
 \par
-Una vez dentro de un nodo, puedes alternar r\'e1pidamente entre ambos dise\'f1os.\par
+Una vez dentro de un nodo, puede alternar r\'e1pidamente entre ambos dise\'f1os.\par
 \par
-Estos dise\'f1os permiten organizar la interfaz de cada nodo mediante un m\'e1ximo de cinco paneles: superior izquierdo (TL), superior derecho (TR), central (C), inferior izquierdo (BL) e inferior derecho (BR). Puedes cambiar el tama\'f1o de estos paneles, ocultarlos o maximizarlos. \par
+Estos dise\'f1os permiten organizar la interfaz de cada nodo mediante un m\'e1ximo de cinco paneles: superior izquierdo (TL), superior derecho (TR), central (C), inferior izquierdo (BL) e inferior derecho (BR). Puede cambiar el tama\'f1o de estos paneles, ocultarlos o maximizarlos. \par
 \par
 \par
 
@@ -22989,12 +22988,13 @@ La primera de ellas, General, le permitir\'e1 habilitar esta nueva funcionalidad
 
 \pard\sa100\cf3\b\v\fs22\'11B6\'12\v0 Selecci\'f3n y configuraci\'f3n de paneles\fs20\par
 
-\pard\cf0\b0 Para cada posible dise\'f1o, ver\'e1 los 5 paneles disponibles: TL, TR, C, BL y BR. Debe seleccionar qu\'e9 paneles incluir y definir el prop\'f3sito o la funci\'f3n de cada uno.\par
+\pard\cf0\b0 Para cada posible dise\'f1o, ver\'e1 los 5 paneles disponibles: TL, TR, C, BL y BR. Debe seleccionar qu\'e9 paneles incluir y definir el prop\'f3sito o funci\'f3n de cada uno.\par
 \par
 
 \pard\li360\v\'11I259\'12\v0\lang3082{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:259,427,532"}}{\fldrslt {259_Clipb_09dic.png}}}}\lang1033     \v\'11I260\'12\v0\lang3082{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:260,427,532"}}{\fldrslt {260_Clipb_09dic.png}}}}\lang1033\par
 \par
-Las \b finalidades disponibles para el Dise\'f1o de consulta\b0  (Query Layout) son:\par
+
+\pard\li360\sb80\sa120 Las \b finalidades disponibles para el Dise\'f1o de consulta\b0  (Query Layout) son:\par
 
 \pard{\pntext\f5\'B7\tab}{\*\pn\pnlvlblt\pnf5\pnindent0{\pntxtb\'B7}}\fi-360\li360\sa80\ul Todas las entradas\ulnone  (tambi\'e9n denominado panel "Principal"): Este panel incluir\'e1 todas las entradas contenidas en la nota. Inicialmente, se mostrar\'e1 en el modo de "Entradas m\'faltiples".\par
 {\pntext\f5\'B7\tab}\ul Entrada seleccionada\ulnone : Al igual que el panel principal, incluir\'e1 todas las entradas de la nota. Sin embargo, su funci\'f3n principal es servir como panel desde el cual se puede editar el contenido de otras entradas (si as\'ed se especifica mediante la opci\'f3n \cf5\b Editar entradas en el panel "Entrada seleccionada"\cf0\b0 ). Inicialmente, se mostrar\'e1 en el modo de "Entrada \'fanica".\par
@@ -23002,7 +23002,7 @@ Las \b finalidades disponibles para el Dise\'f1o de consulta\b0  (Query Layout) 
 {\pntext\f5\'B7\tab}\ul Panel oculto\ulnone : El panel no se utilizar\'e1 dentro de la carpeta.\par
 
 \pard\par
-Las finalidades disponibles para el \b Dise\'f1o de edici\'f3n\b0  (Editing Layout) son las mismos, con la siguiente distinci\'f3n:\par
+Las finalidades disponibles para el \b Dise\'f1o de edici\'f3n\b0  (Editing Layout) son las mismas, con la siguiente distinci\'f3n:\par
 
 \pard{\pntext\f5\'B7\tab}{\*\pn\pnlvlblt\pnf5\pnindent0{\pntxtb\'B7}}\fi-360\li360\ul Vinculado a la(s) etiqueta(s)\ulnone : Esta opci\'f3n sustituye a \'abSolo si alguna entrada incluye la(s) etiqueta(s)\'bb. La diferencia clave es que el panel se mostrar\'e1 (vac\'edo) incluso si no hay entradas que contengan las etiquetas asociadas a dicho panel.\par
 
@@ -23024,7 +23024,7 @@ Se aplicar\'e1n \b reglas de validaci\'f3n\b0  a las opciones configuradas para 
 Puede distinguir entre los diferentes dise\'f1os para un nodo determinado de varias formas:\par
 
 \pard{\pntext\f5\'B7\tab}{\*\pn\pnlvlblt\pnf5\pnindent0{\pntxtb\'B7}}\fi-360\li360 Por su configuraci\'f3n espec\'edfica (si procede).\par
-{\pntext\f5\'B7\tab}Por el color del conjunto de botones situado en la barra de informaci\'f3n auxiliar (panel): en QueryLayout, aparece en gris \f1\emdash\f0\lang3082 como el del \f1\lang1033 resto de la barra\emdash , mientras que en EditingLayout aparece en un tono morado claro.\par
+{\pntext\f5\'B7\tab}Por el color del conjunto de botones situado en la barra de informaci\'f3n auxiliar (panel): en el de Consulta (Query Layout), aparece en gris \f1\emdash\f0\lang3082 como el del \f1\lang1033 resto de la barra\emdash , mientras que en \f0\lang3082 el de Edici\'f3n (\f1\lang1033 Editing\f0\lang3082  \f1\lang1033 Layout\f0\lang3082 )\f1\lang1033  aparece en un tono morado claro.\par
 {\pntext\f5\'B7\tab}A trav\f0\'e9s de las Opciones de Panel (al que se accede con \cf4\b Ctrl+F4\cf0\b0  o con el bot\'f3n "..." \v\'11I269\'12\v0\lang3082{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:269,69,24"}}{\fldrslt {269_Clipb_09dic.png}}}}). El t\'edtulo del cuadro de di\'e1logo indica el panel y el dise\'f1o seleccionados actualmente.\par
 
 \pard\par
@@ -23075,7 +23075,7 @@ Al regresar a un nodo, el foco se restablecer\'e1 autom\'e1ticamente en el panel
 
 \pard\cf0\b0\fs20\lang3082 Puede maximizar o restaurar el panel seleccionado mediante \cf4\b Ctrl+Espacio\cf0\b0 .\par
 
-\pard\sb80 Este atajo alterna entre maximizar y restaurar el panel seleccionado (cuando hay varios paneles visibles dentro de un nodo). Este estado se mantiene durante la sesi\'f3n. Si navegas a otro nodo mientras un panel est\'e1 maximizado, al regresar, ese mismo panel aparecer\'e1 nuevamente en el mismo estado.\par
+\pard\sb80 Este atajo alterna entre maximizar y restaurar el panel seleccionado (cuando hay varios paneles visibles dentro de un nodo). Este estado se mantiene durante la sesi\'f3n. Si navega a otro nodo mientras un panel est\'e1 maximizado, al regresar, ese mismo panel aparecer\'e1 nuevamente en el mismo estado.\par
 Un panel maximizado se distingue porque el color de fondo de los botones de su barra/panel de identificaci\'f3n se vuelve m\'e1s oscuro.\lang1033\par
 
 \pard\par
@@ -23724,23 +23724,21 @@ Si no existe un panel maximizado, o si el panel maximizado no contiene la entrad
 
 \pard\cf3\b\v\fs24\'11B27\'12\v0 Pantallas de ejemplo, explicadas\par
 \cf0\b0\fs20\par
-Las siguientes capturas de pantalla se ofrecen a modo de ejemplo de algunas de las cosas que se pueden hacer. En situaciones normales, con tama\'f1os de pantalla normales, m\'e1s grandes, cobrar\'e1n m\'e1s sentido ejemplos como los que se muestran con varias paneles visibles.\par
+Las siguientes capturas de pantalla se ofrecen a modo de ejemplo de algunas de las cosas que se pueden hacer. En situaciones reales, con tama\'f1os de pantalla normales, m\'e1s grandes, cobrar\'e1n m\'e1s sentido ejemplos como los que se muestran con varias paneles visibles.\par
 
 \pard\sb80 Vea tambi\'e9n: {\ul{\field{\*\fldinst{HYPERLINK "file:///<80|6344|0|1"}}{\fldrslt{Atajos en notas con m\'faltiples entradas}}}}\f0\fs20\par
 \par
 
 \pard\par
-Tres paneles visibles en el Dise\'f1o de Consulta (QueryLayout, QL), TL, C y BL. Se puede ver que acaba de seleccionarse la primera entrada del panel central, pues \'e9ste se resalta con el lateral en rojo y se muestran de manera flotante algunos elementos, como el campo de etiquetas (mostrando "Working") o la botonera, que nos recuerda que estamos seleccionado la primera entrada del panel.\par
-\par
 En el Dise\'f1o de Consulta (QueryLayout, QL) se observan tres paneles: TL, C y BL. Se puede apreciar que se acaba de seleccionar la primera entrada del panel central: su encabezado aparece resaltado y el panel tambi\'e9n se muestra destacado con un borde rojo, mientras ciertos elementos, \f1 como el campo de etiqueta\f0\lang3082 s\f1\lang1033  (\f0\lang3082 que muestra "\lang1033 Working") y la botonera,\f1  aparecen flotantes.\f0\lang3082  Pasado poco m\'e1s de un segundo esos elementos flotantes se ocultan.\f1\lang1033\par
 \f0 Mientras no haya un criterio de filtrado que indique lo contrario, todas las entradas aparecer\'e1n en el panel "All Entries". En este caso, tambi\'e9n aparece la entrada que se muestra en TL (por tener la etiqueta "Summary"), aunque por estar visible en otro panel, su encabezado se muestra atenuado.\par
 \par
 \v\'11I270\'12\v0\lang3082{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:270,777,355"}}{\fldrslt {270_Clipb_10dic.png}}}}\par
 \par
 \par
-Estamos en el Dise\'f1o de Edici\'f3n (EditingLayout, EL), lo que puede verse tanto por la diferente disposici\'f3n como por el color de la botonera de la barra de informaci\'f3n.\par
+Siguiente imagen; estamos en el Dise\'f1o de Edici\'f3n (EditingLayout, EL), lo que puede comprobarse tanto por la diferente disposici\'f3n de los paneles como por el color de la botonera de la barra de informaci\'f3n.\par
 En este dise\'f1o, hemos indicado que en BL se muestren todas las entradas y hemos vinculado BR a la etiqueta "Bug". Aunque en este momento no hay ninguna entrada con esa etiqueta, se muestra el panel, aunque con tama\'f1o reducido, para facilitar su uso.\par
-En el panel usado para mostrar todas las entradas, \'e9stas puede mostrarse de varias completas, solo las primeras l\'edneas, etc. Aqu\'ed se est\'e1n mostrando \'fanicamente los encabezados.\par
+En el panel usado para mostrar todas las entradas, estas puede mostrarse de varias formas, completas, solo las primeras l\'edneas, etc. Aqu\'ed se est\'e1n mostrando \'fanicamente los encabezados.\par
 Los paneles TL y TR tambi\'e9n se han seleccionado, el primero para la etiqueta "Summary" y el segundo para la etiqueta "ToDO". No se ven porque su alto se ha reducido al m\'e1ximo posible, pero est\'e1n disponibles: \par
 \par
 \v\'11I271\'12\v0{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:271,777,397"}}{\fldrslt {271_Clipb_10dic.png}}}}\par
@@ -23750,7 +23748,7 @@ Los paneles TL y TR tambi\'e9n se han seleccionado, el primero para la etiqueta 
 Es posible acceder a ellos pulsando \cf4 Alt+Arriba\cf0  desde el panel central y al hacerlo recuperan su tama\'f1o normal. Se muestra el bot\'f3n que pemite abrir las Opciones de Panel, pero como hay una sola entrada en este panel, no se ofrecen los otros botones. Adem\'e1s, como estamos en EL, tambi\'e9n se muestra en este caso el panel TR aunque no hay ninguna entrada con la etiqueta "ToDO":\par
 \v\'11I272\'12\v0{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:272,779,128"}}{\fldrslt {272_Clipb_10dic.png}}}}\par
 
-\pard\sb80 (Tambi\'e9n habr\'eda sido posible establecer un tama\'f1o peque\'f1o, pero no tan reducido, y activar la opci\'f3n "Auto expandir paneles", para que al fijar el foco en el panel \'e9ste se ampliara)\par
+\pard\sb80 (Tambi\'e9n habr\'eda sido posible establecer un tama\'f1o peque\'f1o, pero no tan reducido, y activar la opci\'f3n "Auto expandir paneles", para que al fijar el foco en el panel, este se ampliara)\par
 
 \pard\par
 \par
@@ -23760,18 +23758,22 @@ Si ponemos el foco en TR podemos ver c\'f3mo se ajusta el tama\'f1o seg\'fan la 
 \par
 \par
 La siguiente imagen muestra c\'f3mo es posible cambiar las proporciones de los distintos paneles. En este caso se han a\'f1adido dos entradas con la etiqueta "ToDO" y se ha configurado TR para mostrar \'fanicamente la l\'ednea separadora as\'ed como el modo "compacto".\par
-Permite tambi\'e9n mostrar que es posible aplicar a cada panel (y nodo) un zoom distinto, mediante \cf4 Ctrl+RuedaRat\'f3n\cf0 . Este zoom se recordar\'e1 durante la sesi\'f3n, hasta que un nuevo zoom objetivo se establezca a trav\'e9s del desplegable habitual; no se salvar\'e1 a disco. En la imagen, se ha aplicado un zoom m\'e1s reducido en TR y en BL:\par
-\v\'11I274\'12\v0{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:274,777,397"}}{\fldrslt {274_Clipb_10dic.png}}}}\par
+
+\pard\sa80 Permite tambi\'e9n mostrar que es posible aplicar a cada panel (y nodo) un zoom distinto, mediante \cf4 Ctrl+RuedaRat\'f3n\cf0 . Este zoom se recordar\'e1 durante la sesi\'f3n, hasta que un nuevo zoom objetivo se establezca a trav\'e9s del desplegable habitual; no se salvar\'e1 a disco. En la imagen, se ha aplicado un zoom m\'e1s reducido en TR y en BL:\par
+
+\pard\v\'11I274\'12\v0{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:274,777,397"}}{\fldrslt {274_Clipb_10dic.png}}}}\par
 \highlight7\par
 \highlight0\par
 \par
-La siguiente imagen muestra la entrada que estaba en C (a la que hemos a\'f1adido otro p\'e1rrafo) en modo maximizado (tras haber pulsado \cf4 Ctrl+Espacio\cf0 ), ocupando todo el espacio del editor. Podemos maximizar cualquier panel y \'e9ste se puede visualizar en modo de entrada \'fanica o m\'faltiples entradas, como cualquier panel. Si nos movemos a otros nodo y volvemos, recordar\'e1 ese estado.\par
-\v\'11I275\'12\v0{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:275,776,359"}}{\fldrslt {275_Clipb_10dic.png}}}}\par
+
+\pard\sa80 La siguiente imagen muestra la entrada que estaba en C (a la que hemos a\'f1adido otro p\'e1rrafo) en modo maximizado (tras haber pulsado \cf4 Ctrl+Espacio\cf0 ), ocupando todo el espacio del editor. Podemos maximizar cualquier panel y este se puede visualizar en modo de entrada \'fanica o m\'faltiples entradas. Si nos movemos a otros nodo y volvemos, recordar\'e1 ese estado maximizado.\par
+
+\pard\v\'11I275\'12\v0{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:275,776,359"}}{\fldrslt {275_Clipb_10dic.png}}}}\par
 \highlight7\par
 \highlight0\par
 \par
 La siguiente imagen ofrece un ejemplo de uso de filtro (sobre el panel C) con la opci\'f3n "Mostrar extractos", en el que se ha seleccionado como criterio el incluir la palabra "excerpt": se muestran los p\'e1rrafos que cumplen la condici\'f3n, con esa palabra resaltada en rojo.\par
-Se muestra tambi\'e9n c\'f3mo es posible seleccionar texto dentro de cualquiera de ese fragmentos y saltar a la entrada completa (con \cf4 Enter\cf0 , \cf4 Shift+Enter\cf0  \f1\emdash en el dise\f0\'f1o actual\f1\emdash  o \cf4\f0 Ctrl+Enter\cf0\f1  \emdash desde el otro dise\f0\'f1o). Lo mismo puede hacerse a la inversa, al volver por ejemplo desde el dise\'f1o de edici\'f3n despu\'e9s de haber hecho desde all\'ed cambios y establecido otra selecci\'f3n: \'e9sta se ofrecer\'e1 en el panel de los fragmentos, en el dise\'f1o de lectura (si incluyen el texto seleccionado, si no, el cursor se situar\'e1 en la posici\'f3n m\'e1s cercana)\par
+Se muestra tambi\'e9n c\'f3mo es posible seleccionar texto dentro de cualquiera de esos fragmentos y saltar a la entrada completa (con \cf4 Enter\cf0 , \cf4 Shift+Enter\cf0  \f1\emdash en el dise\f0\'f1o actual\f1\emdash  o \cf4\f0 Ctrl+Enter\cf0\f1  \emdash desde el otro dise\f0\'f1o). Lo mismo puede hacerse a la inversa, al volver por ejemplo desde el dise\'f1o de edici\'f3n despu\'e9s de haber hecho desde all\'ed cambios y establecido otra selecci\'f3n: esta selecci\'f3n se trasladar\'e1 al panel de los fragmentos, en el dise\'f1o de lectura (si entre los fragmentos no est\'e1 el texto a seleccionar, el cursor se situar\'e1 en la posici\'f3n m\'e1s cercana)\par
 \par
 \v\'11I276\'12\v0{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:276,636,336"}}{\fldrslt {276_Clipb_10dic.png}}}}\par
 \par
@@ -23834,8 +23836,8 @@ FN=Tahoma
 FS=10
 LN=1033
 ST=
-FL=101110000000100000000000
-SN=0
+FL=111110000000100000000000
+SN=41
 TW=239
 TM=0
 EN=New node
@@ -23868,7 +23870,6 @@ DI=442
 %-
 gi=6
 DI=6
-ns=0400
 %-
 gi=7
 DI=7
@@ -23888,7 +23889,6 @@ LV=0
 %-
 gi=11
 DI=10
-ns=0400
 LV=1
 %-
 gi=12
@@ -23956,7 +23956,6 @@ DI=383
 %-
 gi=30
 DI=292
-ns=0400
 LV=1
 %-
 gi=32
@@ -23978,7 +23977,6 @@ LV=2
 %-
 gi=35
 DI=310
-ns=0400
 %-
 gi=36
 DI=580
@@ -24018,7 +24016,6 @@ DI=576
 %-
 gi=45
 DI=287
-ns=0400
 LV=1
 %-
 gi=46
@@ -24036,7 +24033,6 @@ DI=291
 %-
 gi=50
 DI=539
-ns=0400
 LV=1
 %-
 gi=51
@@ -24064,12 +24060,11 @@ DI=313
 %-
 gi=58
 DI=590
-ns=0400
 LV=2
 %-
 gi=59
 DI=591
-ns=0401
+ns=0001
 LV=3
 %-
 gi=60
@@ -24123,7 +24118,6 @@ DI=304
 %-
 gi=72
 DI=305
-ns=0400
 %-
 gi=73
 DI=453
@@ -24145,7 +24139,6 @@ DI=570
 %-
 gi=78
 DI=18
-ns=0400
 %-
 gi=79
 DI=19
@@ -24179,11 +24172,9 @@ LV=1
 %-
 gi=87
 DI=295
-ns=0400
 %-
 gi=88
 DI=238
-ns=0400
 LV=2
 %-
 gi=89
@@ -24198,7 +24189,6 @@ DI=240
 %-
 gi=92
 DI=241
-ns=0400
 LV=2
 %-
 gi=93
@@ -24210,7 +24200,6 @@ DI=243
 %-
 gi=95
 DI=244
-ns=0400
 LV=2
 %-
 gi=96
@@ -24227,7 +24216,6 @@ LV=3
 %-
 gi=99
 DI=248
-ns=0400
 LV=2
 %-
 gi=100
@@ -24307,7 +24295,7 @@ FN=Tahoma
 FS=9
 LN=3082
 ST=
-FL=101110000000100001000000
+FL=111110000000100001000000
 SN=0
 TW=182
 TM=0
