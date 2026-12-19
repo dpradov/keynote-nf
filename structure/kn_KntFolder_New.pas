@@ -71,6 +71,7 @@ type
     myTreeProperties : TFolderTreeProperties;
     myTreeChrome : TChrome;
     myTreeOptions : TKntTreeOptions;
+    myNoteAdvOptions: TNoteAdvancedOptions;
 
     myTabNameHistory : string;
     myHistoryCnt : integer;
@@ -92,6 +93,7 @@ uses
    kn_Chest,
    kn_Main,
    knt.App,
+   knt.ui.TagMng,
    knt.RS;
 
 
@@ -110,6 +112,8 @@ begin
   InitializeChrome( myTreeChrome );
   InitializeFolderTreeProperties( myTreeProperties );
   InitializeTreeOptions( myTreeOptions );
+  InitializeDefaultNoteAdvOptions(myNoteAdvOptions);
+
 
   TAB_CHANGEABLE := true;
   StateChanged := false;
@@ -245,6 +249,7 @@ begin
   myTabProperties.ImageIndex := pred( Combo_Icons.ItemIndex );
 
   Form_Defaults := TForm_Defaults.Create(Form_Main);
+  TagMng.OfferTagSelectorInModalForm(True, Form_Defaults);
   try
     Form_Defaults.myCurrentFileName:= '';
     if assigned(ActiveFile) and (ActiveFile.FileName <> '') then
@@ -259,12 +264,14 @@ begin
     Form_Defaults.myNodeNameHistory := myNodeNameHistory;
     Form_Defaults.myTreeProperties := myTreeProperties;
     Form_Defaults.myTreeChrome := myTreeChrome;
+    Form_Defaults.myNoteAdvOptions := myNoteAdvOptions;
 
     // Form_Defaults.Defaults := false;
     if ( Form_Defaults.ShowModal = mrOK ) then begin
       myChrome := Form_Defaults.myEditorChrome;
       myTabProperties := Form_Defaults.myTabProperties;
       myEditorProperties := Form_Defaults.myEditorProperties;
+      myNoteAdvOptions := Form_Defaults.myNoteAdvOptions;
 
       myTreeProperties := Form_Defaults.myTreeProperties;
       myTreeChrome := Form_Defaults.myTreeChrome;
@@ -273,6 +280,7 @@ begin
       Combo_Icons.ItemIndex := succ( myTabProperties.ImageIndex );
     end;
   finally
+    TagMng.OfferTagSelectorInModalForm(false, nil);
     Form_Defaults.Free;
   end;
 end; // ExecuteEditProperties

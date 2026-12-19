@@ -504,6 +504,8 @@ type
     procedure WMSetCursor(var Message: TWMSetCursor); message WM_SETCURSOR;
     procedure WMSetFont(var Message: TWMSetFont); message WM_SETFONT;
     procedure WMDropFiles(var Msg: TWMDropFiles); message WM_DROPFILES;        // [dpv]  See comment *3
+    procedure WndProc(var Message: TMessage);  override;
+    function IsComposing: Boolean;                                             // [dpv]
 
 {$IFDEF RX_D5}
     procedure WMRButtonUp(var Message: TMessage); message WM_RBUTTONUP;
@@ -517,6 +519,8 @@ type
 
   protected
     FUpdating: integer;                             // [dpv] For use with BeginUpdate/EndUpdate
+    FAvoidChangeFocusAndCaret: boolean;             // [dpv]
+    FClickWillFocus: boolean;                       // [dpv]
 
     procedure CreateParams(var Params: TCreateParams); override;
     procedure CreateWindowHandle(const Params: TCreateParams); override;
@@ -613,6 +617,7 @@ type
     procedure ScrollLinesBy(inc: integer);                             // [dpv]
     procedure SetScrollPosInEditor(Point: TPoint);                     // [dpv]
     function GetScrollPosInEditor: TPoint;                             // [dpv]
+    property AvoidChangeFocusAndCaret: boolean read FAvoidChangeFocusAndCaret write FAvoidChangeFocusAndCaret;             // [dpv]
     function InsertObjectDialog: Boolean;
     function ObjectPropertiesDialog: Boolean;
     //function PasteSpecialDialog: boolean;
@@ -798,10 +803,13 @@ type
 var
   RichEditVersion: TRichEditVersion;
 
+  // FTraceScroll: boolean;        // [dpv] [DEBUG]
+
 implementation
 
 uses
  Vcl.Printers, Vcl.ComStrs, Vcl.OleConst, Winapi.OleDlg, {$IFDEF RX_D3} Vcl.OleCtnrs, {$ENDIF}
+  Winapi.Imm,                                                                // [dpv]
   {$IFDEF RX_D12}Winapi.CommDlg,{$ENDIF}
   RxMaxMin,
   Vcl.Clipbrd, tom_TLB,                                                       // [dpv]  tom_TLB -> ITextDocument
@@ -4227,7 +4235,7 @@ begin
         P^ := 0;
         Inc(P);
         // Skip #10 if preceeded by #13
-        if (Source[I + 2] = 10) and (Source[I + 3] = 0) then
+        if (I + 3 < Len) and (Source[I + 2] = 10) and (Source[I + 3] = 0) then    // [dpv] See comment *9.3  (I + 3 < Len)
           Inc(I, 2);
       end;
     end;
@@ -4383,21 +4391,29 @@ var
   StreamInfo: TRichEditStreamInfo;
   StartIndex: Integer;
  //pbBuff2: TBytes;                                              // [dpv] See comment *5
+  Enc: TEncoding;
+  IsUTF16: Boolean;
 begin
   Result := NoError;
   StreamInfo := PRichEditStreamInfo(dwCookie)^;
-  SetLength(Buffer, cb + 1);
   // SetLength(pbBuff2, cb + 1);                                 // [dpv] See comment *5
 
-  {                                                              // [dpv] See comment *6, below
-  cb := cb div 2;
-  if (cb mod 2) > 0 then
-    cb := cb -1 ;
-  }
+
+  if StreamInfo.PlainText then begin                             // [dpv] See comment *6, below. Updated: See *9.1
+     cb := cb div 2;
+     if (cb mod 2) > 0 then
+        cb := cb -1 ;
+  end;
+  SetLength(Buffer, cb + 1);                                     // [dpv] *9
 
   StartIndex := 0;
   pcb := 0;
   try
+    Enc:= StreamInfo.Encoding;
+    if Enc = nil then
+       Enc:= TEncoding.Default;
+    IsUTF16 := Enc.CodePage = 1200;      // UTF-16 LE
+
     if StreamInfo.Converter <> nil then
       pcb := StreamInfo.Converter.ConvertReadStream(StreamInfo.Stream, Buffer, cb);
 
@@ -4413,48 +4429,44 @@ begin
       }
        if pcb = 0 then exit;
 
-       var Enc:= StreamInfo.Encoding;
-       if Enc = nil then
-          Enc:= TEncoding.Default;
-
-       if not Enc.IsSingleByte then begin
+       if not Enc.IsSingleByte and (Enc.CodePage <> 1200) and (Enc.CodePage <> 1201) then begin        // [dpv] *9.2
           var CodePage := Enc.CodePage; // eg. 936
-          if MultiByteToWideChar(CodePage, MB_ERR_INVALID_CHARS, PAnsiChar(Buffer), pcb, nil, 0) = 0 then begin
-             Dec(pcb);
-             StreamInfo.Stream.Seek(-1, soCurrent);
+          var Tries := 0;
+          while (pcb > 0) and (Tries < 3) and
+                (MultiByteToWideChar(CodePage, MB_ERR_INVALID_CHARS, PAnsiChar(Buffer), pcb, nil, 0) = 0) do begin
+            Dec(pcb);
+            StreamInfo.Stream.Seek(-1, soCurrent);
+            Inc(Tries);
           end;
-
-         // Another alternative way to determine whether to consider pcb or pcb-1 bytes, to avoid truncating the last
-         // character is the following, also valid, but somewhat more expensive :
-         {
-         var i := 0;
-         while i < pcb do begin
-           if IsDBCSLeadByteEx(CodePage, Buffer[i]) then
-             Inc(i, 2)   // 2-byte character: skip both
-           else
-             Inc(i, 1);  // 1-byte character (ASCII, comma, etc.)
-         end;
-         // If i == pcb: the fragment ends clean
-         // If i == pcb + 1: the last lead byte is left without its trail byte
-         if i = pcb + 1 then begin
-           Dec(pcb);
-           StreamInfo.Stream.Seek(-1, soCurrent);
-         end;
-         }
        end;
     end;
 
     if pcb > 0 then
     begin
+     { // [dpv] Commented. Replaced by *9.3
       Buffer[pcb] := 0;
       if Buffer[pcb - 1] = 13 then begin
         Buffer[pcb - 1] := 0;
         Dec(pcb);                        // [dpv]  See comment *5, below
       end;
-
-      // Convert from desired Encoding to Unicode
+     }
       if StreamInfo.PlainText then
       begin
+
+        if (StreamInfo.Stream.Position < StreamInfo.Stream.Size) then begin           // [dpv] *9.3
+          if IsUTF16 then begin                     // CodePage 1200 (LE); for 1201 (BE), it would be (pcb-2)=0 and (pcb-1)=13.
+            if (pcb > 2) and (Buffer[pcb - 2] = 13) and (Buffer[pcb - 1] = 0) then begin
+               Dec(pcb, 2);
+               StreamInfo.Stream.Seek(-2, soCurrent);
+            end;
+          end
+          else if (pcb > 1) and (Buffer[pcb - 1] = 13) then begin
+             Dec(pcb);
+             StreamInfo.Stream.Seek(-1, soCurrent);
+          end;
+        end;
+
+        // Convert from desired Encoding to Unicode
         if StreamInfo.Encoding = nil then
         begin
           Buffer := TEncoding.Convert(TEncoding.Default, TEncoding.Unicode, Buffer, 0, pcb);
@@ -4472,8 +4484,11 @@ begin
           if (pcb >= 2) and (Buffer[0] = Preamble[0]) and (Buffer[1] = Preamble[1]) then
             StartIndex := 2;
         end;
-      end;
-      pcb := AdjustLineBreaks(pbBuff, Buffer, StartIndex, pcb);
+        pcb := AdjustLineBreaks(pbBuff, Buffer, StartIndex, pcb);
+      end
+      else
+        Move(Buffer[0], pbBuff[0], pcb);                       // [dpv] See *9.4
+
 
     (*
       { *5  Tests to identify and resolve the problem described here:
@@ -4529,6 +4544,110 @@ begin
        If an encoding with 3-byte characters were ever to exist, truncation might require moving back 2 bytes instead of 1.
        But since in practice Windows MBCS = DBCS, Seek(-1, soCurrent) is always sufficient, and the solution is correct for all real-world cases.
       }
+
+
+      ( *9
+
+      *9.1:
+      Based on multiple tests conducted on both Windows 10 and Windows 11, the following has been determined:
+       - When processing plain text, the RichEdit control reports cb = 4094 for each fragment, yet it consumes up to 8192 bytes per call. 
+         Any data exceeding this limit is lost without warning, and writing beyond approximately 12,288 bytes results in heap corruption. 
+         This causes the process to be terminated, without even triggering an exception. 
+       - The input is limited to "cb div 2" (ensuring an even number) so that the output (even in the worst-case scenario involving
+          isolated line breaks) does not exceed 8184 bytes. 
+       - For RTF content, the data is copied as-is (using `Move`), as the byte pairs handled by `AdjustLineBreaks` are not meaningful in an 8-bit context.
+
+      In short, the adjustment made in *6 to resolve issue #990 (while fixing that specific problem) introduced a new, significantly
+      more serious issue by switching to use cb instead of cb div 2 (ensuring an even value). When processing large blocks of plain text
+      containing isolated line breaks (individual CR or LF characters), this could lead to the application closing unexpectedly or the
+      loss of text fragments. 
+      Based on the test results, when in Unicode mode and processing plain text, the RichEdit control consumes only 8192 bytes per call
+      (4096 UTF-16 characters) and silently discards the remainder—even though it reports cb = 4094 (unlike the 4092 value reported
+      for RTF input). Furthermore, it allocates a memory block of approximately 12 KB (12,288 bytes, or 3 × 4096); writing beyond this 
+      limit causes heap corruption. With plain text, even when working with a buffer size divisible by 2 (an even number) and 2046 bytes of input,
+      the worst-case output from AdjustLineBreaks occurs if every character is a single-byte line break: 2046 × 4 = 8184 bytes, 
+      which is below 8192. In the UTF-16 case, the result is even smaller (a maximum of 2046 -> 4092 bytes).
+      This can be observed using the generated test files: cr.txt, crlf.txt, lf.txt, crlf_u8.txt, crlf_u16.txt
+
+
+      *9.2:
+      The changes I made in step 6 aimed at adjusting pcb to avoid splitting a DBCS character (MB_ERR_INVALID_CHARS) by using MultiByteToWideChar, 
+      were correct, but incomplete. It is not sufficient to make a single call to MultiByteToWideChar and decrement pcb just once if
+      the result is 0. The process may need to be repeated up to three times. The previously stated conclusion that "since in practice Windows
+      MBCS = DBCS, Seek(-1, soCurrent) is always sufficient, and the solution is correct for all real-world cases" is incorrect. 
+      While this holds true for classic ANSI code pages (932, 936, 949, 950), it does not apply to UTF-8 (65001) or GB18030 (54936),
+      which can consist of up to 4 bytes per character. 
+      Given that UTF-8 plain text can be used as input, a character split after 2 or 3 bytes would remain invalid even after a single
+      Dec(pcb) operation. The same issue would arise with TEncoding.Default if the system were configured to use UTF-8 as its ANSI code page.
+      The correct approach is to repeat the Dec(pcb) and Seek(-1) sequence—up to three times—as long as MultiByteToWideChar continues to fail.
+      This can be verified using the file "test_UTF8_multibyte.txt", which contains thousands of lines with the sequence "a€😀ñ漢"
+         (a -> 1 byte, € -> 3, 😀 -> 4, ñ -> 2, 漢 -> 3).
+      Furthermore, this code should not be executed if the text encoding is already Unicode (1200 LE) (or 1201 (BE)).
+      In such cases, although an MB_ERR_INVALID_CHARS error might occur, it does not cause any issues; as established in step *1, the 
+      code already handles instances where EditStream.dwError <> 0 (which could be due to genuinely invalid UTF-8, as seen in issue #610)
+      by performing a retry using SF_TEXT without conversion, which loads the entire content.
+
+
+      *9.4:
+      Avoiding the adjustment of line breaks (AdjustLineBreaks) when the input is RTF (in conjunction with the use of the cb and not cb div 2)
+      also helps prevent another potential issue (unlikely, but possible —I have encountered it myself) that could lead to data loss.
+        This operation could trigger an increase in size (in pcb) that causes data to be written beyond the permitted buffer limit (cb bytes).
+      In theory, this shouldn't happen with RTF text, as sequences like (10, 0) or (13, 0) should not be present; however, in certain cases 
+      the size might increase by 2 bytes. This can trigger an error that forces the application to close: the heap manager detects corrupted 
+      heap metadata and immediately terminates the process ("fail fast"), bypassing Delphi's exception-handling mechanism.
+      Under what circumstances could this occur?
+      Since last version of RxRichEd, the RtfText method appends a #0 character at the end. When the total size of the node (including the
+      RTF text, all its additional line breaks, and the final #0, as returned by RtfText)— is an exact multiple of 4092, the #10 character 
+      from the final line break (#13#10), which precedes the terminal #0, happens to fall at an even position right at the end of the buffer [*].
+      This sequence is then interpreted as (13, 0)(10, 0), exceeding the buffer's allocated size by two bytes.
+      With other lengths, this 2-byte expansion is entirely harmless.
+      [*] 4092 is the size reported by the control via the cb parameter when handling RTF input; testing confirms that this is precisely the 
+      amount of space the control reserves for its output buffer.
+      In other words, the control does not anticipate that the data might grow beyond this size. And although unnecessary, that call to
+      AdjustLineBreaks (which had always been there) did not cause any issues, except from the moment RtfText began returning a #0 at the end,
+      coinciding with the aforementioned situation...
+      - Note: If you have saved a file containing a node with this issue, simply attempting to display that node will cause the application
+      to close unexpectedly. The same will happen if the application is left idle, as it will automatically attempt to read the node to
+      cache information used to speed up searches. Opening the .knt file in a text editor (such as Notepad) and adding a single character
+      to the RTF text of the problematic node will resolve the issue.
+
+
+      *9.3:
+      With the generated test files (cr.txt, crlf.txt, lf.txt, crlf_u8.txt, crlf_u16.txt), it is possible to verify another potential
+      issue stemming from how line breaks are handled. 
+      The VL code did the following:
+          if Buffer[pcb - 1] = 13 then begin
+             Buffer[pcb - 1] := 0;
+             Dec(pcb);
+          end;
+
+      This removes the trailing #13 from the fragment without rewinding; since the next fragment begins with #10, AdjustLineBreaks converts
+      it into #13#10. This VCL trick prevents a "double jump" (an extra line break) when the source is ANSI, UTF-8, or DBCS.
+      However, it has two side effects:
+       A stray #13 at the end of a fragment is lost (this occurs in old Mac-style files, which are very rare).
+       When the source is UTF-16, this condition is never met (the last byte of 0D 00 is 00), and in that case, a "double jump" can indeed occur.
+      The issue have been resolved by rewinding, in a manner similar to how MBCS data is handled.
+
+
+        uses System.IOUtils;
+
+        procedure CreateTest(const Name, Eol: string; Enc: TEncoding);
+        begin
+          var SB := TStringBuilder.Create;
+          try
+            for var i := 1 to 20000 do
+              SB.Append('line ').Append(i).Append(Eol);
+            TFile.WriteAllText(Name, SB.ToString, Enc);   // with TEncoding.Unicode write the BOM
+          finally
+            SB.Free;
+          end;
+        end;
+
+        CreateTest('cr.txt',      #13,     TEncoding.ANSI);
+        CreateTest('crlf.txt',    #13#10,  TEncoding.ANSI);
+        CreateTest('lf.txt',      #10,     TEncoding.ANSI);
+        CreateTest('crlf_u8.txt', #13#10,  TEncoding.UTF8);
+        CreateTest('crlf_u16.txt',#13#10,  TEncoding.Unicode);
 
     *)
 
@@ -5529,7 +5648,14 @@ end;
         Pointer to the null-terminated text to insert. This text is an ANSI string, unless the code page is 1200 (Unicode).
 		If lParam starts with a valid RTF ASCII sequence for example, "{\rtf" or "{urtf" the text is read in using the RTF reader.
     >>
-  Requirement: Rich Edit 3.0 }
+  Requirement: Rich Edit 3.0
+
+  https://learn.microsoft.com/en-us/windows/win32/api/richedit/ns-richedit-settextex):
+   codepage
+   Type: UINT
+   The code page used to translate the text to Unicode. If codepage is 1200 (Unicode code page), no translation is done.
+   If codepage is CP_ACP, the system code page is used.
+}
 
 procedure TRxCustomRichEdit.PutRtfText (const sRTF: string; const DoInsert: boolean;
                                         const SelectionOnly: boolean = true; const KeepSelected: boolean = false);
@@ -5587,10 +5713,37 @@ begin
 end;
 
 
+{
+ *10 Related to issue #1019 (https://github.com/dpradov/keynote-nf/issues/1019)
+
+ When the system is set to 65001 (UTF-8), both 1252 and 1257 yield correct results; only an explicit 65001 setting causes a failure.
+ For RTF data obtained from the RichEdit control itself, the codepage parameter is irrelevant, as each font declares its own \fcharset,
+ which is then used to resolve the "\'hh" sequences. The issue arises when 65001 is explicitly specified, as the control appears to
+ reinterpret the "\'hh" sequences as UTF-8 (a behavior not documented by MSFTEDIT).
+ Therefore, when sending RTF, using CP_ACP is the safest approach and the one most consistent with the documentation.
+
+ Based on issue #936 (https://github.com/dpradov/keynote-nf/issues/936) which states:
+ "Cause of garbled text confirmed: In the 'Regional Settings' of Windows, if the option 'Use Unicode UTF-8 for worldwide
+ language support (U)' is not checked, it will result in garbled text"
+ I changed the assignment from "aSTE.codepage := CP_ACP" to "aSTE.codepage := StringCodePage(sRTF)". This was necessary
+ for plain text, which might use a different encoding (such as UTF-8).
+ While this also worked for RTF, it failed when the system was set to 65001. Consequently, for cases involving RTF received
+ via RawByteString, the decision is to always use CP_ACP.
+ In scenarios where the RTF might contain text using an encoding other than ANSI, the PutRtfText(const sRTF: string, ...)
+ variant should be used instead.
+
+}
+
 procedure TRxCustomRichEdit.PutRtfText (const sRTF: RawByteString; const DoInsert: boolean;
                                         const SelectionOnly: boolean = true; const KeepSelected: boolean = false);
 var
   aSTE: TSetTextEx;
+
+  function IsRtfStart(const S: RawByteString): boolean;
+  begin
+     Result:= (Copy(S, 1, 5) = '{\rtf') or (Copy(S, 1, 6) = '{\urtf');
+  end;
+
 begin
 
   if sRTF = '' then exit;
@@ -5613,8 +5766,16 @@ begin
        if SelectionOnly then
           aSTE.flags:= ST_SELECTION;
        aSTE.flags:= aSTE.flags or ST_KEEPUNDO;
-       //aSTE.codepage:= CP_ACP;                 // CP_ACP= ANSI codepage => use the currently set default Windows ANSI codepage.
-       aSTE.codepage:= StringCodePage(sRTF);     // Normally => CP_ACP
+
+       // CP_ACP= ANSI codepage => use the currently set default Windows ANSI codepage.
+       if IsRtfStart(sRTF) then                                                              // See *10
+          aSTE.codepage:= CP_ACP
+       else begin
+          aSTE.codepage:= StringCodePage(sRTF);
+          if (aSTE.codepage = 0) or (aSTE.codepage = CP_NONE) then   // CP_NONE = 65535
+             aSTE.codepage:= CP_ACP;
+       end;
+
        {$IFDEF KNT_DEBUG} Log.Add('PutRtfText [RawByteString] / RichEdtVer >= 3   Codepage:' + aSTE.Codepage.ToString, 4 );  {$ENDIF}
        SendMessage(Handle, EM_SETTEXTEX, WPARAM(@aSTE), LPARAM(PAnsiChar(sRTF)));
     end;
@@ -7117,6 +7278,154 @@ end; // WMDropFiles
 
 
 
+function ForegroundIsThisProcess: Boolean;     // [dpv]
+var
+  Wnd: HWND;
+  PID: DWORD;
+begin
+  Result := False;
+  Wnd := GetForegroundWindow;
+  if Wnd <> 0 then begin
+     GetWindowThreadProcessId(Wnd, @PID);
+     Result := (PID = GetCurrentProcessId);
+  end;
+end;
+
+
+ { *7                                                                                                                    [dpv]
+  The scroll position changes within the control itself during the processing of the WM_IME_REQUEST ($288) message,
+  which arrives after Form_Main.OnIdle (in KeyNote NF).
+  WM_IME_REQUEST is a query that the text input system (IME or TSF) sends to a control to ascertain its context.
+  The wParam parameter specifies what is being requested: 
+   IMR_RECONVERTSTRING (4), IMR_CONFIRMRECONVERTSTRING (5), IMR_QUERYCHARPOSITION (6), or IMR_DOCUMENTFEED (7).
+  In this specific case, the request is IMR_QUERYCHARPOSITION (6).
+  It appears that when focus returns to the control, following the closure of another window (such as a Find/Replace dialog
+  or any modal window), Windows 11 queries the RichEdit control for its context. In response to this request, the control
+  shifts its view to the cursor position. This behavior does not occur in Windows 10 (or, at least, the query is not made).
+  Since this issue does not arise in WordPad, it is likely caused by a specific configuration of the editor within
+  KeyNote NF (possibly related to the use of SetLangOptions and the IMEAutoKeyboard option).
+
+  *8
+  Control of WM_MOUSEACTIVATE, WM_MOUSEACTIVATE and WM_LBUTTONDOWN (with the use of FClickWillFocus):
+  Allows to change the caret position with a single click when switching from another application or window.
+  Previously, the following occurred:
+  If the focus was on another application and you clicked inside the KeyNote editor (RichEdit), the application would
+  regain focus, but the cursor would not move to the position where you clicked.
+  This behavior is also found in some other applications, such as MS Word or WordPad, but not in many others
+  (for example, Notepad++). In the latter, clicking within the editor causes it to regain focus and simultaneously moves
+  the caret to the clicked position.
+
+  This code modifies this behavior so that a second click is no longer required to change the caret position. This is
+  more intuitive when working with KeyNote and other applications open and visible simultaneously.
+  Furthermore, this issue also affected attempts to select a position in the editor while the focus was in the search
+  window (Ctrl+F), a scenario where the behavior was particularly jarring, given that both are part of the same application.
+ }
+
+procedure TRxCustomRichEdit.WndProc(var Message: TMessage);                       // [dpv]
+var
+  Before, After: TCharRange;
+  ScrBefore, ScrAfter: TPoint;
+  RestoreScrollPos: Boolean;
+const
+  IMR_QUERYCHARPOSITION = 6;
+
+begin
+  case Message.Msg of
+
+    WM_MOUSEACTIVATE: begin                                                                                                 // See *8
+        FClickWillFocus:= not AvoidChangeFocusAndCaret and (Message.LParamHi = WM_LBUTTONDOWN) and (GetFocus <> Handle); //and ForegroundIsThisProcess
+        inherited;
+    end;
+
+    WM_KILLFOCUS:  begin                                                                                                    // See *8
+        FClickWillFocus:= False;
+        inherited;
+    end;
+
+    WM_LBUTTONDOWN:                                                                                                         // See *8
+      if FClickWillFocus then begin
+        FClickWillFocus:= False;
+        Perform(EM_EXGETSEL, 0, LPARAM(@Before));
+
+        inherited;
+
+        Perform(EM_EXGETSEL, 0, LPARAM(@After));
+        if (After.cpMin = Before.cpMin) and (After.cpMax = Before.cpMax) then  // If the control used the click solely to regain focus, we repeat it
+           Perform(WM_LBUTTONDOWN, Message.WParam, Message.LParam);            // so that it is processed as a normal click (cursor, Shift+click, drag...)
+      end
+      else
+        inherited;
+
+    WM_IME_REQUEST:  begin                                                                                        // See *7
+        RestoreScrollPos:= HandleAllocated and (Message.WParam = IMR_QUERYCHARPOSITION) and not IsComposing;
+        try
+          if RestoreScrollPos then begin
+             SendMessage(Handle, EM_GETSCROLLPOS, 0, LPARAM(@ScrBefore));
+             BeginUpdate;
+          end;
+
+          inherited;
+
+          if RestoreScrollPos then begin
+             Perform(EM_GETSCROLLPOS, 0, LPARAM(@ScrAfter));
+             if (ScrAfter.X <> ScrBefore.X) or (ScrAfter.Y <> ScrBefore.Y) then
+                Perform(EM_SETSCROLLPOS, 0, LPARAM(@ScrBefore));
+          end;
+
+        finally
+          if RestoreScrollPos then
+             EndUpdate(False);       // InvalidateAndRefresh <- False
+        end;
+
+    end;
+
+  else
+    inherited;
+  end;
+end;
+
+
+function TRxCustomRichEdit.IsComposing: Boolean;
+var
+  IMC: HIMC;
+begin
+  Result := False;
+  IMC := ImmGetContext(Handle);
+  if IMC <> 0 then
+    try
+       Result := ImmGetCompositionString(IMC, GCS_COMPSTR, nil, 0) > 0;
+    finally
+       ImmReleaseContext(Handle, IMC);
+    end;
+end;
+
+
+{   // [dpv] [debug] -------------------------
+    // Used to identify why the scroll position is ignored in some situations, like when closing the FindReplace window:
+    // the editor get the focus but the scroll is modified, displaying the carent position.
+
+procedure TRxCustomRichEdit.WndProc(var Message: TMessage);
+var
+  Before, After: TPoint;
+begin
+  if (not FTraceScroll) or (not HandleAllocated) or (Message.Msg = EM_GETSCROLLPOS) then begin
+    inherited;   // The EM_GETSCROLLPOS filter prevents recursion.
+    Exit;
+  end;
+
+  SendMessage(Handle, EM_GETSCROLLPOS, 0, LPARAM(@Before));
+  inherited;
+
+  SendMessage(Handle, EM_GETSCROLLPOS, 0, LPARAM(@After));
+  if (Before.X <> After.X) or (Before.Y <> After.Y) then begin
+     Log.Add(Format('*** RICHEDIT***  msg $%x [%d, %d]: (%d,%d) -> (%d,%d)', [Message.Msg, Message.WParam, Message.LParam, Before.X, Before.Y, After.X, After.Y]));
+     if Message.Msg = EM_SETSCROLLPOS then
+        Log.Add(Format('EM_SETSCROLLPOS  -> (%d,%d)', [PPoint(Message.LParam)^.X, PPoint(Message.LParam)^.Y]));
+  end;
+end;
+}
+
+
 
 function TRxCustomRichEdit.FindText(const SearchStr: string;
   StartPos, Length: Integer; Options: TRichSearchTypes): Integer;
@@ -7779,6 +8088,8 @@ initialization
   st1:= TMemoryStream.Create;
   st2:= TMemoryStream.Create;
 }
+
+  // FTraceScroll:= False;                                      // [dpv] [Debug]
 
 finalization
   if FLibHandle <> 0 then FreeLibrary(FLibHandle);

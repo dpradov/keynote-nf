@@ -1,0 +1,306 @@
+
+Changes in 3.0.0 .01    (XX dec 2026)
+====================
+
+- - - - - -  NEW FUNCTIONALITY: ENTRIES
+
+* It is possible to work with notes that contain multiple entries, using a more advanced interface
+  Now it is possible to create multiple entries per note, where basically each entry can behave like a current-style note, and can be
+  converted between RTF and plain text. Each one still supports all the existing functionality, such as images and collapsible text blocks.
+  They can also be set as hidden, read only, individually encrypted or have its own tags.
+
+  You can view or edit the entries in a note using up to 5 panels simultaneously (TL -TopLeft-, TR -TopRight-, C -Center-, 
+  BL -BottomLeft-, BR -BottomRight), which can be resized, hidden, or even maximized, using two available layouts: Query Layout (QL) and
+  Editing Layout (EL). Both layouts allow editing the note, but let you present its content in different ways through the use of panels.
+  This is configurable per folder, and customizable per node.
+
+  Each panel can be linked, via configuration (per folder and layout), to one or more tags, so that only entries with those tags are shown
+  in that panel. When new entries are created from panels linked to tags, those tags are automatically assigned to them. An entry's tags can
+  also be modified, etc. 
+
+  Each panel can display one or more entries. When a panel displays multiple entries, each one can show a header, be hidden, be collapsed, 
+  be sorted by creation date (in ascending or descending order), etc.
+
+  It's also possible to set filters on a panel, based on much of the current search engine, so that only entries matching the filter are shown.
+  This filtering allows showing excerpts, so that only the fragments matching the condition are made visible within qualifying entries, with 
+  the text highlighted (similar to what happens in the search panel). You can jump from a position within an excerpt to the same position
+  within the full entry, in the same panel or a different one, in the same layout or a different one; or vice versa.
+  A multi-entry panel can also be configured to to be displayed with folded blocks expanded or removed.
+  This options can be used for single-entry notes to apply filters to the note's content, or to display the content with its folded blocks 
+  expanded or removed. When this is done, the entry switches to multi-Entry mode (read-only). If the filter is cleared or disabled, and folded
+  text mode is set to "Keep unchanged" the note will revert to single-entry mode, which is editable.
+
+  Searches and other functionalities (e.g., exporting, hyperlinks, etc.) allow for working with entries. 
+
+  
+- - - - - -  LOADING AND SAVING. ENCODING
+
+* [IMPORTANT] Fixed: Potential issues when loading certain nodes (unlikely, but possible) [#1024]
+  Several errors in the text-loading method of the RichEdit control (Editor.LoadFromStream -> StreamLoad) have been
+  fixed. One of these issues was caused by adjustments made to resolve issue #990.
+  Other errors were latent within the code of the VCL library method upon which RxRichEd is based; I have identified
+  and resolved them with the assistance of Claude AI.
+  A detailed explanation of the causes and potential effects can be found in the comments (marked with *9) within
+  the RxRichEd.pas file.
+
+* Fixed: Problems with RTF with system codepage set to 65001 (UTF8) [#1019]
+  This occurs during the use of the PutRtfText method (which relies on the EM_SETTEXTEX message), due to the
+  value provided in the codepage parameter.
+  When the system is set to 65001 (UTF-8), the use of explicit codepages like 1252 or 1257 yield correct results,
+  but an explicit value of 65001 setting causes a failure.
+    For RTF data obtained from the RichEdit control itself, the codepage parameter is irrelevant, as each font declares
+  its own \fcharset, which is then used to resolve the "\'hh" sequences. The issue arises when 65001 is explicitly
+  specified, as the control appears to reinterpret the "\'hh" sequences as UTF-8 (a behavior not documented by MSFTEDIT).
+  Therefore, when sending RTF, using CP_ACP is the safest approach and the one most consistent with the documentation.
+    This issue becomes apparent when using EmbeddedKNT because in such cases the image is not stored alongside the RTF;
+  instead, it is saved in a more optimized manner, in binary format, at the end of the file. When the node is loaded,
+  KeyNote determines whether images need to be displayed; if so, it processes the retrieved RTF and replaces the image
+  placeholders with the actual images. This processed RTF is then inserted using the PutRtfText method.
+  When using EmbeddedRTF, the image is saved directly within the node, embedded within the RTF itself, and other
+  method, LoadFromStream, is used when loading it. However, even in these scenarios, the PutRtfText method may still
+  be used in other contexts, such as when handling folded blocks, for example.
+
+* Fixed a (highly unlikely) bug that could cause an exception indicating "Stream size error" when loading a valid file
+
+* Fixed: Keynote NF randomly wants to remove my data file from Dropbox [#997]
+  To optimize the saving process in conjunction with creating backups, if the currently saved file needs to be
+  preserved as a backup, KeyNote does not create a copy; instead, it simply moves the file to the backup folder,
+  renaming it accordingly in the process.  
+    Although the save operation is initially performed to a temporary file, with the renaming occurring afterward,
+  the duration during which the file is absent from the destination folder is minimal. Nevertheless, this brief
+  interval is sufficient for programs that monitor file changes (such as Dropbox, if the file is located in a
+  synchronized folder) to detect the file's movement and prompt the user to delete it.  
+  To address this, the following approach is now used:  
+    The process attempts to perform the operation atomically using ReplaceFile. This prevents programs like Dropbox
+  from detecting the "gap" created during the renaming process. In this operation, the existing target file (FN)
+  serves as the backup file (BakFN), and it is replaced by the newly saved file (TmpFN).  
+    If the atomic operation is not possible for any reason, the target file (FN) is copied (not moved) to the backup
+  folder (BakFN), and the newly saved file (TmpFN) is then moved to the location of the target file (FN), effectively
+  replacing it.  
+    * NOTE: The ReplaceFile operation can be performed atomically if the backup folder, the folder containing the target
+  file (FN), and the temporary folder all reside on the same volume (since the operation is carried out via renaming).
+  If this condition is not met, the atomic operation will fail, and KeyNote NF will fall back to the copy-and-rename
+  echanism. In either case, there should no longer be any issues with Dropbox (or similar applications), as the
+  destination folder will never appear to be missing the file (FN).
+
+* Fixed: Avoid indicating that a file is open in locked mode by another user in cases where that is not actually the case.
+
+* Fixed: File manager (F12) was not displaying file type icons
+
+* Saving a KNT file is permitted even if it is not marked as modified (MOD).
+  When there are changes to be saved, the tooltip for the "Save" action will display:
+   "Save Keynote file"  
+  When there are no pending changes, it will display:
+   "Save Keynote file (No changes; Alt: Force save)"  
+  Clicking the save button while holding down the Alt key will force the file to be saved,
+  including the current state of certain settings related to how the file is read;
+  settings which, if changed, would not otherwise trigger the file to be marked as modified.  
+  Examples of these settings (which are always included when saving) are:
+  - Tree panel configuration: width and visibility
+  - Active folder and node, and cursor position
+  - Node configuration options: visibility, filtering, and layout
+
+
+- - - - - -  CURSOR AND SCROLL POSITION
+
+* Fixed: The editor loses its scroll position when closing the Find window (Ctrl+F3) or other modal windows, 
+   shifting instead to display the caret's position
+  The scroll position changes within the control itself during the processing of the WM_IME_REQUEST ($288) message,
+  which arrives after Form_Main.OnIdle WM_IME_REQUEST is a query that the text input system (IME or TSF) sends to a
+  control to ascertain its context. The wParam parameter specifies what is being requested:
+  IMR_RECONVERTSTRING (4), IMR_CONFIRMRECONVERTSTRING (5), IMR_QUERYCHARPOSITION (6), or IMR_DOCUMENTFEED (7).
+  In this specific case, the request is IMR_QUERYCHARPOSITION (6).  
+  It appears that when focus returns to the control, following the closure of another window (such as a Find/Replace 
+  dialog or any modal window), Windows 11 queries the RichEdit control for its context. In response to this request, 
+  the control shifts its view to the cursor position.
+  This behavior does not occur in Windows 10 (or, at least, the query is not made). Since this issue does not arise
+  in WordPad, it is likely caused by a specific configuration of the editor within KeyNote NF (possibly related to 
+  the use of SetLangOptions and the IMEAutoKeyboard option).  
+
+* Fixed/improved: It is now possible to change the caret position with a single click when switching from another
+    application or window.
+  Previously, the following occurred: if the focus was on another application and you clicked inside the KeyNote editor
+  (RichEdit), the application would regain focus, but the cursor would not move to the position where you clicked.
+  This behavior is also found in some other applications, such as MS Word or WordPad, but not in many others
+  for example, Notepad. In the latter, clicking within the editor causes it to regain focus and simultaneously
+  moves the caret to the clicked position.  
+  I have modified this behavior so that a second click is no longer required to change the caret position.
+  This is more intuitive when working with KeyNote and other applications open and visible simultaneously.
+  Furthermore, this issue also affected attempts to select a position in the editor while the focus was in the search 
+  window (Ctrl+F), a scenario where the behavior was particularly jarring, given that both are part of the same application.
+  The following special case will be considered:
+  When closing a floating editor, used to preview a folded block, the cursor and scroll position in the parent editor 
+  will be maintained, even if the folded block is modified.
+
+* Fixed: In certain situations, the cursor position could be incorrect after jump or change of image visibility
+
+
+- - - - - - FOLDED BLOCKS --   
+
+* Fixed: Prevent a marker (Ctrl+F6) inserted immediately before a folded block from corrupting the block when 
+   its content is displayed.
+  An action previously introduced to correctly handle content coloring in certain cases (commit from 2012-02-26,
+  "Fixed: Adjustments to the treatment of folded blocks.") inadvertently causes the special hyperlink which serves
+  as the start of the folded block to be deleted in this scenario (there is a marker inserted just to the left of 
+  the ➕ character). Consequently, the block's content becomes inaccessible (*). 
+  This issue occurs because the aforementioned action attempts to insert a space immediately before the block's
+  starting hyperlink. However, since the (hidden) marker is attached to this hyperlink, the cursor is positioned
+  before the marker; as a result, when the space is subsequently deleted, the hyperlink is also removed (in some
+  instances, however, the process that manages the modification or deletion of protected text prevents it.
+  (*):
+  The content is not actually deleted; rather, it becomes hidden and inaccessible, situated between the visible 
+  excerpt and the final of the block (...[]). The block could be recovered by manually re-inserting the starting
+  hyperlink into the RTF code. You can refer to another existing block to see how this starting element should be
+  structured.
+
+* Fixed: Potential issue when previewing or expanding folded blocks that use the "Consolas" font
+  The issue occurs when the text remaining in the visible excerpt uses the "Consolas" font
+  (applies to both the visible portion of a top-level folded block and a nested one).
+  See the comment marked "MARK*1" in the PrepareRTFtoBeExpanded method (knt.ui.editor) for further information.
+
+* Fixed: Text color changed to blue within nested folded blocks
+  When previewing or expanding a folded block, the text font color within nested folded blocks is altered
+  (shifting toward the blue used for the '➕' character) whenever that color has not been explicitly defined
+  -—that is, when it defaults to the editor's standard color (typically black).
+  This change affects the text from the beginning of the nested block up to the point where a different color
+  is specified. Beyond that point, the remainder of the text in the nested block—which originally shared the
+  same color as the text at the beginning of the block—remains unaffected.  
+  This change in text color is not preserved unless modifications are made to the content of the folded block.
+  If such modifications are made, any nested folded blocks will remain unaffected by the current correction.
+  If the color has been altered, simply restore the correct color within the nested block (usually, selecting
+  all the affected text and pressing Ctrl+0 is sufficient). This ensures that the folded block is saved with
+  the correct color, which will be maintained when previewing or expanding it.
+
+* Fixed: Only allow insertion of markers (Ctrl+F6) within the visible excerpt of a folded block.
+  In the following example, insertion is permitted only between the position immediately to the left of "A"
+  and the position immediately to the left of the first trailing ".":
+      ➕ ABC...[]
+  Inserting a marker immediately after the "➕" or starting from the first period may prevent the block
+  from being recognized as valid, thereby making it impossible to unfold or preview.
+  It is equally problematic to insert the marker in the position where the cursor is located immediately
+  to the left of a folded block (see commit 102283f75 "Fixed: Prevent a marker (Ctrl+F6) inserted immediately
+  before a folded block from corrupting the block when its content is displayed.")  
+  Now, these problems will be avoided by adjusting the cursor to the nearest position within the visible fragment.
+
+* Fixed: Allow the presence of hyperlinks and images in the visible part of folded, first-level or nested blocks.
+  A block is also allowed to start with a hyperlink or an image (and may be the only element in the visible extract).
+  The dot (.) or two spaces are still used to identify the end of the visible part (as well as the line break),
+  ignoring those in which it appears within a hyperlink.
+  Until now, if a block starts with a hyperlink, it is displayed incorrectly, with strange characters.
+
+* Fixed: Floating editor should be closed when selected another node in the same folder 
+
+
+
+- - - - - - PASTING OF HTML from browsers --   
+
+* Fixed/improved: Pasting of HTML text from browsers, including Firefox, Edge, and Chrome [#1002]
+  The engine used by the Edge and Chrome browsers—unlike that of Firefox—sends HTML code to
+  the clipboard that is significantly more complex to interpret. Consequently, the conversion
+  from HTML to RTF (performed with the help of WebBrowser) would either ignore most styles
+  or cause the conversion process to be cut off at various points.
+  I have implemented a series of pre-conversion adjustments designed to clean up the HTML
+  code by removing attributes that are not used by the converter and only serve to cause errors.  
+     Additionally, I have improved the process by performing some preliminary conversions, within
+  the HTML itself, to replace certain tags that the converter being used (WebBrowser) treats
+  as plain text (since it ignores styles) with others that it interprets correctly.
+  For example:
+    <span ... font-weight: 600 ... >Text</span>             ->  <b>Text</b>
+    <dt ...>subject</dt>                                    ->  <br><br><b>subject</b><br>
+    <div ... role="heading" aria-level="4" ...>Text</div>   ->  <h4>Text</h4>
+    ...  
+  Following those adjustments and the subsequent conversion to RTF, I applied a few further
+  adjustments directly to the generated RTF code:  
+  The size assigned by the converter to the <h1>, <h2>, and <h3> tags is always the same,
+  which may not be appropriate for the font size in current selection (h1 ->24   h2 ->18  h3 ->14)
+  Now it we will adjust these values relative to the font size of current selection.  
+    Furthermore, the converter sets a fixed spacing of 5 points both before and after each list
+  item, which, in most cases, does not look right. I have revised it to reduce that spacing
+  between the intermediate items.  
+  All these settings are useful not only when pasting from Edge and Chrome, but also from Firefox 
+  For the tests, I have considered a variety of websites, as well as the results provided (across
+  several browsers) by general-purpose AIs such as ChatGPT, Claude, and Gemini.
+    
+  
+- - - - - -  USER INTERFACE. ZOOM
+  
+* Fixed: Tree Inactive Selected Background of Node not visible with Tree Black Background [#1015]
+  KeyNote NF is using default Virtual TreeView colors, where UnfocusedSelectionColor = clInactiveColor
+  (and FocusedSelectionColor = clHighlight)
+  Now it will use light gray (RGB(192,192,192)) when clInactiveColor (COLOR_INACTIVECAPTION) is Black,
+  so it also works with white on black color scheme.
+  In versions prior to 2.0.0, KeyNote used TTreeNT instead of Virtual-TreeView, where the gray color was fixed.
+
+* Simplification of the editor context menu (EditorOptions.MenuReduced / Shift+Right-click) [#864]
+  - Removed "Folder Properties..." from editor context menu
+  - A new option has been added to provide a more streamlined menu by default: 
+    [EditorOptions] MenuReduced [Default: 1].
+    If set to (1), the context menu will hide:
+      "Undo", "Repeat", "Delete", "Lookup in WordWeb", "Expand (with markers)", "Tags", "Select All", and "Word Wrap"
+    The full menu (with all options) can be accessed by pressing Shift + Right-click.
+
+  - Hide the "Reading from Right to Left (RTL)" option from the editor's context menu when it is not needed
+    The "Reading from Right to Left (RTL)" option in the editor's context menu is now
+    only displayed if UILanguage is RTL, RegionalFormat is RTL or AnyKeyboard is RTL,
+    or if KeyOptions.RTLkeyShct=1 (in the .ini file).
+
+* Disable the Paste, Cut, and Delete actions if the selected editor is read-only.
+
+* Zoom changes using Ctrl+Mouse Wheel will be remembered until new target zoom level is set
+  Once the zoom is set as it is currently configured, affecting all folders or just the current one, any changes
+  made to the zoom level of a specific note editor (or a specific entry in a layout) using Ctrl+Mouse Wheel will
+  be respected throughout the session when moving between nodes or performing operations such as hiding or showing
+  images. This modified zoom level in specific notes will be reset when a new target zoom level is set.
+  Thus, when Ctrl+Clicking an item in the zoom dropdown menu, all notes/entries in the active folder will be
+  displayed at that zoom level. From that point on, we can again adjust the zoom levels as desired.
+  These zoom values will not be saved to disk with the file.
+ 
+* Some fixes related to changes in image visibility mode.
+
+* Adjustments to prevent potential minor flickering
+
+* Added checks to prevent the execution of certain actions when no folder or tree is active [#1027]
+
+
+
+- - - - - -  FILTERING NODES
+
+* Fixed/improved: The "Filter folder(s)" search filter can now be cleared in all folders at once, using the checkbox 
+   or the Filter toolbar button (Alt+Click)
+
+* Fixed: When typing in the filter field within the tree panel, do not lose focus
+  When typing the focus no longer shifts to the edit area when the selected node changes as a result of the filtering 
+  process. Previously, this could happen, causing subsequent keystrokes to inadvertently modify the corresponding note
+
+* Fixed: When clearing search-based filter criteria (via Alt/Ctrl + Click), the filter will remain active if other criteria
+  (tree, flag, or tag filters) are still applied and the filter is enabled
+
+
+- - - - - -  TAGS
+
+* Fixed: The tags of notes could be lost on saving, when using encrypted content
+  The tags of notes (tags of the only possible entry), were being lost if they were last saved in the session while the
+  encrypted content was closed. 
+
+* Fixed: After adding or modifying metadata, FindAll was not taking existing tags into account; they had to be re-entered.
+  It was becoming necessary to delete and re-enter the tags in the corresponding filter fields, or at least enter and exit
+  the 'With' and/or 'Without' relevant fields.
+
+* Adjustment to the Tag export order
+  When exporting to a file (Tags.txt), the tags should be ordered by their ID.
+  This ensures that when the file is imported into new .knt files, the existing IDs are preserved,
+  allowing references to these tags (e.g., NoteAdvancedOptions) to function as expected.
+
+* Fixed: Exception when entering # as the first character in a cell within a table (and the tag selector is enabled in the folder) [#1010]
+
+
+- - - - - -  EXPORTING
+
+* Exporting to KeyNote format now takes into account all tag filtering options, the 'Folded text' option
+
+  
+- - - - - -  EDITOR
+
+* Fixed: When converting a note from Plain Text to RTF, the font and size previously used (the default setting 
+   for the editor in the folder) are now preserved.
+

@@ -4,8 +4,8 @@
 
 #define AppName "KeyNote NF"
 #define AppFileExe "keynote.exe"
-#define Version "2.1.7.1"
-#define AppVersion "2.1.7 .01"
+#define Version "3.0.0.1"
+#define AppVersion "3.0.0 .01"
 ;#define AppVersion GetVersionNumbersString("..\Output\bin\keynote.exe")
 #define DefaultProfile "{app}\Profiles\Default"
 
@@ -17,8 +17,8 @@
 
 [Setup]
 SignTool=mySignTool
-TouchDate=2026-03-21
-TouchTime=10:00
+TouchDate=2026-12-19
+TouchTime=20:00
 AppName={#AppName}
 AppVersion={#AppVersion}
 VersionInfoVersion={#Version}
@@ -180,6 +180,7 @@ Source: "doc\Changes in 2.1.3 .01.txt"; DestDir: "{app}\doc" ; Components: main
 Source: "doc\Changes in 2.1.4 .01.txt"; DestDir: "{app}\doc" ; Components: main
 Source: "doc\Changes in 2.1.5 .01.txt"; DestDir: "{app}\doc" ; Components: main
 Source: "doc\Changes in 2.1.7 .01.txt"; DestDir: "{app}\doc" ; Components: main
+Source: "doc\Changes in 3.0.0 .01.txt"; DestDir: "{app}\doc" ; Components: main
 Source: "doc\dart.txt"; DestDir: "{app}\doc" ; Components: main
 Source: "doc\dart_format.txt"; DestDir: "{app}\doc" ; Components: main
 

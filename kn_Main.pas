@@ -228,7 +228,7 @@ type
     RTFMCopy: TMenuItem;
     RTFMPaste: TMenuItem;
     RTFMPasteAsText: TMenuItem;
-    RTFMDelete: TMenuItem;
+	RTFMDelete: TMenuItem;
     N19: TMenuItem;
     RTFMWordwrap: TMenuItem;
     N20: TMenuItem;
@@ -247,7 +247,6 @@ type
     MMInsertTime: TMenuItem;
     MMFindGoTo: TMenuItem;
     N25: TMenuItem;
-    RTFMProperties: TMenuItem;
     MMCopyFormat_: TMenuItem;
     MMPasteFormat_: TMenuItem;
     MMFormatCopyFont: TMenuItem;
@@ -917,6 +916,7 @@ type
     txtTagsExcl: TEdit;
     lbl9: TLabel;
     chkTagsMetad: TCheckBox;
+    chkTagsEntries: TCheckBox;
     chkTagsText: TCheckBox;
     lbl4: TLabel;
     chkInhTagsFind: TCheckBox;
@@ -932,6 +932,25 @@ type
     actTVEncrypNode: TAction;
     RTFMEncryptImg: TMenuItem;
     MGRImages: TImageList;
+    RTFMEntry_: TMenuItem;
+    RTFMReadOnly: TMenuItem;
+    RTFMHidden: TMenuItem;
+    RTFMShowHidden: TMenuItem;
+    RTFMEncryp: TMenuItem;
+    RTFMMain: TMenuItem;
+    RTFMDeleteEntry: TMenuItem;
+    N93: TMenuItem;
+    N114: TMenuItem;
+    RTFMHideAgain: TMenuItem;
+    N115: TMenuItem;
+    RTFMOnlyFLines: TMenuItem;
+    RTFMHdWh: TMenuItem;
+    MMPanelOpt: TMenuItem;
+    RTFMAddEntry: TMenuItem;
+    RTFMEditEntry: TMenuItem;
+    RTFMPanelOpt: TMenuItem;
+    RTFMSwLayout: TMenuItem;
+    N121: TMenuItem;
     //---------
     procedure MMStartsNewNumberClick(Sender: TObject);
     procedure MMRightParenthesisClick(Sender: TObject);
@@ -1363,6 +1382,21 @@ type
     procedure MMViewEncryptedContClick(Sender: TObject);
     procedure actTVEncrypNodeExecute(Sender: TObject);
     procedure RTFMEncryptImgClick(Sender: TObject);
+    procedure RTFMReadOnlyClick(Sender: TObject);
+    procedure RTFMMainClick(Sender: TObject);
+    procedure RTFMHiddenClick(Sender: TObject);
+    procedure RTFMShowHiddenClick(Sender: TObject);
+    procedure RTFMEncrypClick(Sender: TObject);
+    procedure RTFMDeleteEntryClick(Sender: TObject);
+    procedure RTFMHideAgainClick(Sender: TObject);
+    procedure RTFMOnlyFLinesClick(Sender: TObject);
+    procedure RTFMHdWhClick(Sender: TObject);
+    procedure MMPanelOptClick(Sender: TObject);
+    procedure RTFMEditEntryClick(Sender: TObject);
+    procedure RTFMSwLayoutClick(Sender: TObject);
+    procedure RTFMPanelOptClick(Sender: TObject);
+    procedure RTFMAddEntryClick(Sender: TObject);
+    procedure Menu_RTFPopup(Sender: TObject);
 //    procedure PagesMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 
 
@@ -1417,8 +1451,9 @@ type
 
     procedure CheckFindAllEnabled;
     procedure CheckTxtTagsEnabled;
+    procedure CB_ResFind_FilterClick(Sender: TObject);
 
-    procedure Fix_DoNotLoseScrollPosInEditor;
+    //procedure Fix_DoNotLoseScrollPosInEditor;
 
   public
     procedure CheckFilterTags;
@@ -1440,7 +1475,8 @@ type
     procedure UpdateFolderDisplay (OnlyActionsState: boolean = false);
     procedure UpdateWordWrap;
     procedure EnableActionsForEditor(SupportsRTF: boolean; EditEnabled: boolean); overload;
-    procedure EnableActionsForEditor(VinculatedToNote, SupportsImages, SupportsRegImages: boolean); overload;
+    procedure EnableActionsForEditor(VinculatedToNote, SupportsImages, SupportsRegImages: boolean;
+                                     HasMultipleEntries: boolean; HasAnyEntryNonVisible: boolean; DisplayingAnyHiddenEntry: boolean); overload;
     procedure EnableActionsForTree(TreeUI: TKntTreeUI; ReadOnly: boolean= false);
     procedure ShowNodeChromeState(TreeUI: TKntTreeUI);
     procedure EnsureCalendarSupported;
@@ -1516,10 +1552,10 @@ type
 
     procedure ClearFindTags;
     procedure CheckFindTagsRecalc;
-    procedure OnChangeFindTagsInclIntrod(FindTags: TFindTags; FindTagsNotRegistered: string);
-    procedure OnChangeFindTagsExclIntrod(FindTags: TFindTags; FindTagsNotRegistered: string);
-    procedure OnEndFindTagsInclIntrod(PressedReturn: boolean; FindTags: TFindTags; FindTagsNotRegistered: string);
-    procedure OnEndFindTagsExclIntrod(PressedReturn: boolean; FindTags: TFindTags; FindTagsNotRegistered: string);
+    procedure OnChangeFindTagsInclIntrod(FindTags: TFindTags; FindTagsNotRegistered: string; txtTags: TEdit);
+    procedure OnChangeFindTagsExclIntrod(FindTags: TFindTags; FindTagsNotRegistered: string; txtTags: TEdit);
+    procedure OnEndFindTagsInclIntrod(PressedReturn: boolean; FindTags: TFindTags; FindTagsNotRegistered: string; txtTags: TEdit);
+    procedure OnEndFindTagsExclIntrod(PressedReturn: boolean; FindTags: TFindTags; FindTagsNotRegistered: string; txtTags: TEdit);
     procedure ChangeFindInclToModeOR;
 
   end;
@@ -1567,8 +1603,11 @@ uses
    kn_AlertMng,
    kn_KntFile,
    kn_VCLControlsMng,
+   knt.ui.info,
    knt.ui.tagSelector,
    knt.ui.TagMng,
+   knt.ui.note,
+   knt.ui.noteEntries,
    knt.App,
    knt.RS
    {$IFNDEF EXCLUDEEMAIL}
@@ -1702,6 +1741,9 @@ begin
 
   TB_Color.Hint:= GetRS(sUI01);
   TB_Hilite.Hint:= GetRS(sUI02);
+  CB_ResFind_Filter.Hint:= GetRS(sTree68) + #13#13 + GetRS(sTree57);
+  CB_ResFind_Filter.OnClick:= CB_ResFind_FilterClick;
+  Menu_RTF.OnPopup:= Menu_RTFPopup;
 end;
 // CREATE
 
@@ -1792,8 +1834,10 @@ begin
   chkInhTagsFind.Hint:= chkInhTags.Hint;
   cbTagFindMode.ItemIndex:= 0;
   cbTagFilterMode.ItemIndex:= 0;
+  RTFM_RTL.Visible:= (KeyOptions.RTLkeyShct or ShouldOfferRTLByDefault);
 
   Initializing := false;
+  EditorToBeCheckedForContentUpdate:= nil;
 
   if _GLOBAL_URLText = '' then
      App.ActivateFolder(nil);            // Activate (and focus) current active folder       View comment in KntFileOpen
@@ -1845,6 +1889,9 @@ begin
 
   SetupTagsTab;
 
+  if ActiveEditor <> nil then
+     App.EditorReloaded(ActiveEditor, ActiveEditor.Focused);
+
   // Timer.Enabled := true;
   Application.OnDeactivate := AppDeactivate;
   // FolderMon.onChange := FolderMonChange;
@@ -1853,7 +1900,7 @@ begin
 
   Log_StoreTick( 'FormActivate - End', 1, -1 );
 
-  Fix_DoNotLoseScrollPosInEditor;
+  //Fix_DoNotLoseScrollPosInEditor;
 end; // ACTIVATE
 
 
@@ -2389,6 +2436,12 @@ end; // AppMinimize;
     at different points and with different values, etc. In some cases the solution has been valid in W10 and others
     only in W11. It should be noted that the correctness of the behavior could only be verified from outside the IDE
     or inside, but without using breakpoints. Any breakpoint added, even if it did not jump, altered the final behavior)
+
+    * NOV 2026:
+    After handling potential scroll position changes triggered by the WM_IME_REQUEST event within TRxRichEdit.WndProc,
+    the FRestoreFocusInEditor mechanism might no longer be necessary; however, I would need to conduct thorough testing
+    before removing it.
+    (See comment *7 in TRxCustomRichEdit.WndProc (RxRichEd.pas))
 }
 
 
@@ -2402,7 +2455,7 @@ begin
   //    the window is already visible and the editor doesn't show changes (BeginUpdate)
  try
 
-   if (ActiveEditor <> nil) and (ActiveEditor.Parent = nil) then begin
+   if (ActiveEditor <> nil) and (ActiveEditor.Parent = nil) then begin         // Fixes: IMPORTANT! "Control TKntRichEdit(..) has no parent window" -> Forces to kill KNT!  (01/05/25)
        if ActiveFolder <> nil then
           ActiveEditor:= ActiveFolder.Editor
        else
@@ -2414,7 +2467,7 @@ begin
        FRestoreFocusInEditor:= 0;
        ActiveEditor.Enabled:= true;
        ActiveControl:= ActiveEditor;
-       ActiveEditor.EndUpdate;
+       ActiveEditor.EndUpdate(false);
     end;
 
     if (FRestoreFocusInEditor = 1) then begin
@@ -2451,10 +2504,22 @@ begin
     end;
 
     if (IntroducingTagsState = itNoTags) and (FRestoreFocusInEditor = 0) and (ActiveEditor <> nil) and ((ActiveControl = ActiveEditor) or ActiveEditor.Focused)
-       and not ExportingFormVisible
+       and not ModalFormWithTxtTagsVisible
        and (GetAsyncKeyState(VK_LEFT) = 0) and (GetAsyncKeyState(VK_RIGHT) = 0)
        and (GetAsyncKeyState(VK_UP) = 0) and (GetAsyncKeyState(VK_DOWN) = 0) then
        ActiveEditor.CheckSelectingRegisteredTag;
+
+    if EditorToBeCheckedForContentUpdate <> nil then
+       App.EnsureContentEditorUpdated (EditorToBeCheckedForContentUpdate);
+
+    if (DisableChangedInEmptyPanelAt <> 0) and (MilliSecondsBetween(DisableChangedInEmptyPanelAt, now) > 200)  then
+       DisableChangedInEmptyPanelAt:= 0;
+
+    if FrameResizePendingInNoteUI <> nil then begin
+       sleep(85);
+       TKntNoteUI(FrameResizePendingInNoteUI).RefreshPanelsLayout;
+       FrameResizePendingInNoteUI:= nil;
+    end;
 
    Done := True;
 
@@ -2499,8 +2564,10 @@ begin
 end; // AppRestore;
 
 
-// See comment in issue #720 "save and restore caret position...not sure what it's supposed to do"
+{  Not necessary, as the potential change in scroll position is handled when the WM_IME_REQUEST event occurs within TRxRichEdit.WndProc
+   See comment *7 in TRxCustomRichEdit.WndProc (RxRichEd.pas)
 
+// See comment in issue #720 "save and restore caret position...not sure what it's supposed to do"
 procedure TForm_Main.Fix_DoNotLoseScrollPosInEditor;
 begin
    ActiveControl:= nil;
@@ -2515,7 +2582,7 @@ begin
    end;
 
 end;
-
+}
 
 procedure TForm_Main.DisplayAppHint( sender: TObject );
 var
@@ -2752,8 +2819,14 @@ var
   msg: string;
 begin
   {$IFDEF KNT_DEBUG}
-  if assigned( Log ) then
+  if assigned( Log ) then begin
+     var LogActiveBAK: boolean:= Log.Active;
+     Log.Active:= True;
+
      Log.LogException(E, 'Unhandled exception!!');
+
+     Log.Active:= LogActiveBAK;
+  end;
   {$ENDIF}
 
   msg:= Format('%s  [Base Address: %p]', [E.Message, GetImageBaseAddress]);
@@ -2795,8 +2868,10 @@ begin
   if ShiftDown then
      KntFileSave('')
   else begin
-    if HaveKntFolders(false, false) then
-       KntFileSave(ActiveFile.FileName)
+    if HaveKntFolders(false, false) then begin
+       var ForceSave: boolean:= AltDown;
+       KntFileSave(ActiveFile.FileName, ForceSave)
+    end
     else
        KntFileSave('');
   end;
@@ -2903,7 +2978,10 @@ begin
 
     VK_PRIOR : if ( shift = [ssCtrl] ) then begin // Page Up
       key := 0;
-      Pages.SelectNextPage( false );
+      if (ActiveControl = ActiveEditor) and (ActiveEditor <> nil) and (ActiveEditor.NNodeObj <> nil) and (ActiveNNode.Note.NumEntries > 1) then
+         ActiveFolder.NoteUI.SelectPreviousEntry
+      else
+         Pages.SelectNextPage( false );
     end
     else
     if ( KeyOptions.ResPanelShow and ( shift = [ssAlt] )) then begin
@@ -2913,7 +2991,10 @@ begin
 
     VK_NEXT : if ( shift = [ssCtrl] ) then begin // Page Down
       key := 0;
-      Pages.SelectNextPage( true );
+      if (ActiveControl = ActiveEditor) and (ActiveEditor <> nil) and (ActiveEditor.NNodeObj <> nil) and (ActiveNNode.Note.NumEntries > 1) then
+         ActiveFolder.NoteUI.SelectNextEntry
+      else
+         Pages.SelectNextPage( true );
     end
     else
     if ( KeyOptions.ResPanelShow and ( shift = [ssAlt] )) then begin
@@ -3045,6 +3126,9 @@ begin
    // -3 -> 20-9   Menu Number -> KeyNote Editor [20]/ 9 (Using bullets and numbered lists)
    // -4 -> 12-1    Menu ResPanel -> KeyNote Screen [12] / Marker: 1
    // -5 -> 40-5   Find All
+   // -6 -> 41-12  Encrypt/Decrypt image[s] ->   Images: compression and encryption
+   // -7 -> 20-11  Plain Text -> RTF format vs Plain text:
+   // -8 -> 33-2   Paste as text -> "Full plain" paste:
    if (Command = HELP_CONTEXT) and (Data < 0) then
        Command:= HELP_COMMAND;
        case Data of
@@ -3053,6 +3137,9 @@ begin
          -3: Data:= NativeInt(PChar('20-9'));
          -4: Data:= NativeInt(PChar('12-1'));
          -5: Data:= NativeInt(PChar('40-5'));
+         -6: Data:= NativeInt(PChar('41-12'));
+         -7: Data:= NativeInt(PChar('20-11'));
+         -8: Data:= NativeInt(PChar('33-2'));
        end;
 
    ActiveKeyNoteHelp_FormHelp(Command, Data);
@@ -3062,7 +3149,7 @@ end;
 
 procedure TForm_Main.FormShortCut(var Msg: TWMKey; var Handled: Boolean);
 var
-  ShiftPressed: boolean;
+  ShiftPressed, CtrlPressed: boolean;
   ShortCut: TShortCut;
   ShortCutItem: TMenuItem;
 begin
@@ -3074,7 +3161,8 @@ begin
        Handled:= true;
    end;
 
-   if (GetKeyState(VK_CONTROL) < 0) and not (GetKeyState(VK_MENU) < 0) then begin
+   CtrlPressed:= GetKeyState(VK_CONTROL) < 0;
+   if CtrlPressed and not (GetKeyState(VK_MENU) < 0) then begin
       ShiftPressed:= (GetKeyState(VK_SHIFT) < 0);
 
 
@@ -3116,7 +3204,8 @@ begin
           if CmdCut then Handled:= true;
 
       end
-      else if (not ShiftPressed) then begin
+      else
+      if (not ShiftPressed) then begin
         if assigned(ActiveEditor) and (Msg.CharCode in [VK_DOWN, VK_UP]) then
            case EditorOptions.CtrlUpDownMode of
               TCtrlUpDownMode.cudDefault: exit;
@@ -3144,6 +3233,12 @@ begin
 
         else begin
            if Msg.CharCode = VK_RETURN then begin
+              if (ActiveControl = ActiveEditor) and (ActiveEditor <> nil) and (ActiveEditor.NNodeObj <> nil) and
+                   (ActiveFolder.NoteAdvOptions.EnableAdvEditionInSingleEntryNotes or (TNoteNode(ActiveEditor.NNodeObj).Note.NumEntries > 1)) then begin
+                 ActiveFolder.NoteUI.IntroInEditorOfEntriesUI(ActiveEditor, True);
+                 Handled:= true;
+              end
+              else
               if activeControl = ListBox_ResFav then begin
                 JumpToFavorite;
                 Handled:= true;
@@ -3151,7 +3246,17 @@ begin
            end;
         end;
 
+      end
+      else begin
+        if Msg.CharCode = VK_RETURN then begin
+           if (ActiveControl = ActiveEditor) and (ActiveEditor <> nil) and (ActiveEditor.NNodeObj <> nil) and
+               (ActiveFolder.NoteAdvOptions.EnableAdvEditionInSingleEntryNotes or (TNoteNode(ActiveEditor.NNodeObj).Note.NumEntries > 1)) then begin
+              ActiveFolder.NoteUI.NewEntryRequested(ActiveEditor);
+              Handled:= true;
+           end;
+        end;
       end;
+
 
       if (not Handled) and KeyOptions.UseCtrlHideTreePanel then begin
           // Check if the keys combination, without Ctrl, is a shortcut to MMViewTree
@@ -3185,6 +3290,26 @@ begin
                 ShortcutAltDownMenuItem.Enabled:= True
              else
                 ShortcutAltDownMenuItem.Enabled:= False;
+      end
+      else
+      if (Msg.CharCode = VK_RETURN) and (GetKeyState(VK_SHIFT) < 0) then begin
+         if (ActiveControl = ActiveEditor) and (ActiveEditor <> nil) and (ActiveEditor.NNodeObj <> nil) and
+            (ActiveEditor.MultiEntry or (ActiveNEntry = nil) or ActiveFolder.NoteUI.MultipleVisibleEditors or (TNoteNode(ActiveEditor.NNodeObj).Note.NumEntries > 1)) then begin
+
+            var NEntriesUI: TKntNoteEntriesUI:= TKntNoteEntriesUI(ActiveFolder.NoteUI.GetSelectedNEntriesUI(ActiveEditor));
+            var NumEntries: integer := TNoteNode(ActiveEditor.NNodeObj).Note.NumEntries;
+            if NEntriesUI <> nil then begin
+               if (NEntriesUI.PanelConfig.StLayout = spInQL) and (NumEntries = 1) then begin
+                  if ActiveEditor.MultiEntry or (ActiveNEntry = nil) then
+                     ActiveFolder.NoteUI.LoadFromNNode(ActiveNNode, True, neQueryLayout);
+               end
+               else
+               if (ActiveNEntry <> nil) or (NumEntries >= 1) then
+                  NEntriesUI.btnToggleMultiClick(nil);
+            end;
+
+            Handled:= true;
+         end;
       end;
    end;
 
@@ -3225,7 +3350,7 @@ var
   Enabled: boolean;
 begin
   if assigned(ActiveEditor) then begin
-    Enabled:= ActiveEditor.Enabled and not ActiveEditor.ReadOnly;
+    Enabled:= ActiveEditor.Enabled and (not ActiveEditor.ReadOnly or (not ActiveFolder.ReadOnly and ActiveEditor.MultiEntry));
     MMFormatWordWrap.Enabled:= Enabled;
     TB_WordWrap.Enabled:= Enabled;
     RTFMWordwrap.Enabled:= Enabled;
@@ -4019,6 +4144,9 @@ end;
 
 procedure TForm_Main.TB_CopyFormatClick(Sender: TObject);
 begin
+  //ActiveFolder.NoteUI.TestPanels;                 // %%%
+  //exit;
+
   FormatCopyClick(True);
 end;
 
@@ -4557,11 +4685,13 @@ end;
 
 procedure TForm_Main.MMTreeFullCollapseClick(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.FullCollapse;
 end;
 
 procedure TForm_Main.MMTreeFullExpandClick(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.FullExpand;
 end;
 
@@ -4687,6 +4817,82 @@ begin
    {if not KeyOptions.IMEAutoKeyboard then
       ActivateKeyboardLayout(CurrentLayout, 0);}
 end;
+
+
+procedure TForm_Main.RTFMReadOnlyClick(Sender: TObject);
+begin
+   App.ActiveNEntryReadOnlyChanged;
+end;
+
+procedure TForm_Main.RTFMMainClick(Sender: TObject);
+begin
+   App.ActiveNEntryMain;
+end;
+
+procedure TForm_Main.RTFMOnlyFLinesClick(Sender: TObject);
+begin
+  TKntNoteEntriesUI(ActiveEditor.NEntriesUIObj).ReloadVisibleContentOfEntries(True, cmOnlyFirstLines,  -1,true,false,   CtrlDown);
+end;
+
+procedure TForm_Main.RTFMHdWhClick(Sender: TObject);
+begin
+  TKntNoteEntriesUI(ActiveEditor.NEntriesUIObj).ToggleOnlyHeaders_WholeContent;
+end;
+
+procedure TForm_Main.RTFMHiddenClick(Sender: TObject);
+begin
+   App.ActiveNEntryHiddenChanged;
+end;
+
+procedure TForm_Main.RTFMHideAgainClick(Sender: TObject);
+begin
+  ActiveFolder.NoteUI.HideHiddenRevealed;
+end;
+
+procedure TForm_Main.RTFMShowHiddenClick(Sender: TObject);
+begin
+  ActiveFolder.NoteUI.ShowHiddenEntries;                  // (Ctrl: Show and undo hidden) // Shift: Only not hidden (Alt+DblClick)
+end;
+
+procedure TForm_Main.RTFMEncrypClick(Sender: TObject);
+begin
+  if not ActiveFile.CheckAuthorized(True) then exit;
+
+  ActiveNEntry.IsEncrypted:= not ActiveNEntry.IsEncrypted;
+  ActiveNNode.Note.SetModified;
+  ActiveFolder.Modified:= True;
+  if ActiveFile.HighlightProtectedNodesAndEntries then
+     ActiveFolder.NoteUI.RefreshHeaderOfEntries(ActiveNEntry);
+  App.NEntrySelected(ActiveEditor, ActiveNEntry);    // --> UpdateEnabledActionsAndRTFState
+end;
+
+procedure TForm_Main.RTFMDeleteEntryClick(Sender: TObject);
+begin
+   App.DeleteActiveNEntry;
+end;
+
+
+procedure TForm_Main.RTFMAddEntryClick(Sender: TObject);
+begin
+   ActiveFolder.NoteUI.NewEntryRequested(ActiveEditor);
+   App.UpdateEnabledActionsAndRTFState(ActiveEditor);
+end;
+
+procedure TForm_Main.RTFMSwLayoutClick(Sender: TObject);
+begin
+   ActiveFolder.NoteUI.SwitchLayout(ActiveEditor);
+end;
+
+procedure TForm_Main.RTFMEditEntryClick(Sender: TObject);
+begin
+  ActiveFolder.NoteUI.EditEntry(ActiveEditor);
+end;
+
+procedure TForm_Main.RTFMPanelOptClick(Sender: TObject);
+begin
+  MMPanelOptClick(nil);
+end;
+
 
 
 procedure TForm_Main.RTFMRestoreProportionsClick(Sender: TObject);
@@ -5136,6 +5342,8 @@ procedure TForm_Main.MMInsertURLClick(Sender: TObject);
 var
   URL, TextURL: string;
 begin
+  if ActiveEditor = nil then exit;
+
   TextURL:= Trim(ActiveEditor.SelVisibleText);
   if TextURL <> '' then
      URL:= GetURLfromClipboard;
@@ -5289,6 +5497,17 @@ begin
    PlainDefaultPaste_Toggled
 end;
 
+procedure TForm_Main.MMPanelOptClick(Sender: TObject);
+var
+   NEntriesUI: TKntNoteEntriesUI;
+begin
+  if ActiveFolder = nil then exit;
+
+  NEntriesUI:= TKntNoteEntriesUI(ActiveFolder.NoteUI.GetSelectedNEntriesUI(ActiveEditor));
+  if NEntriesUI <> nil then
+     NEntriesUI.btnOptionsClick(nil);
+end;
+
 procedure TForm_Main.MMP_PlainDefaultPasteClick(Sender: TObject);
 begin
    EditorOptions.PlainDefaultPaste:= not EditorOptions.PlainDefaultPaste;
@@ -5340,6 +5559,7 @@ end;
 
 procedure TForm_Main.MMInsertKNTLinkClick(Sender: TObject);
 begin
+  if ActiveEditor = nil then exit;
   InsertOrMarkKNTLink( nil, true, ActiveEditor.SelVisibleText);
 end;
 
@@ -5635,7 +5855,7 @@ begin
      Res_RTF.Refresh;
 
   if KeyOptions.AltMargins and assigned(ActiveFolder) then
-      ActiveFolder.Editor.Refresh;
+      ActiveFolder.NoteUI.Refresh;
 end;
 
 procedure TForm_Main.VisibilityControlsFindAllResults (Visible: boolean);
@@ -6058,7 +6278,7 @@ end;
 procedure TForm_Main.TagsMImportClick(Sender: TObject);
 begin
    if (ActiveFile <> nil) then
-      TagMng.ImportTagsFromFile('', True);
+      TagMng.ImportTagsFromFile('', ActiveFile, True);
 end;
 
 function CheckConfirmationAddOrRemoveTags(Add: boolean): boolean;
@@ -6118,13 +6338,27 @@ var
   var
     NNode: TNoteNode;
     NEntry: TNoteEntry;
+    i: integer;
   begin
      NNode:= ActiveTreeUI.GetNNode(Node);
-     NEntry:= NNode.Note.Entries[0];                          //%%%
+     // *1 We will only act on the tags directly associated with the note itself, that is, its main entry ([0] by default)
+
+  {  *1
+     for i := 0 to High(NNode.Note.Entries) do begin
+        NEntry:= NNode.Note.Entries[i];
+        if Add then
+           NEntry.AddTags(SelectedTags)
+        else
+           NEntry.RemoveTags(SelectedTags);
+     end;
+  }
+     NEntry:= NNode.Note.MainEntry;
      if Add then
         NEntry.AddTags(SelectedTags)
      else
         NEntry.RemoveTags(SelectedTags);
+
+     App.ModifiedMetadataOfEntry(NEntry, NNode.Note, ActiveFolder);
   end;
 
 begin
@@ -6143,7 +6377,6 @@ begin
   end;
 
   ClearFindTags;
-  ActiveFolder.NoteUI.RefreshTags;
 end;
 
 
@@ -6378,7 +6611,7 @@ begin
   ActiveTreeUI.txtTags.Text:= TagsStr;
   ActiveTreeUI.txtTags.Hint:= TagsStr;
   ActiveTreeUI.txtTags.Font.Color:= clWindowText;
-  ActiveTreeUI.OnEndFindTagsIntroduction(true, FindTags, '');
+  ActiveTreeUI.OnEndFindTagsIntroduction(true, FindTags, '', ActiveTreeUI.txtTags);
 end;
 
 
@@ -6694,6 +6927,8 @@ var
 begin
   VisibilityControlsFindAllResults (true);
 
+  CheckFindTagsRecalc;
+
   // transfer FindAll options to myFindOptions
   myFindOptions.MatchCase := CB_ResFind_CaseSens.Checked;
   myFindOptions.WholeWordsOnly := CB_ResFind_WholeWords.Checked;
@@ -6710,6 +6945,7 @@ begin
   myFindOptions.FindTagsInclNotReg:= FindTagsIncl_NotRegistered;
   myFindOptions.FindTagsExclNotReg:= FindTagsExcl_NotRegistered;
   myFindOptions.TagsMetadata:= chkTagsMetad.Checked;
+  myFindOptions.TagsEntriesMetadata:= chkTagsEntries.Checked;
   myFindOptions.TagsText:= chkTagsText.Checked;
   myFindOptions.InheritedTags:= FindOptions.InheritedTags;
   myFindOptions.TagsModeOR:= (cbTagFindMode.ItemIndex = 1);
@@ -6730,7 +6966,7 @@ begin
 
   myFindOptions.EmphasizedSearch:= esNone;
   myFindOptions.FoldedMode:= TSearchFoldedMode(CbFindFoldedMode.ItemIndex);
-  myFindOptions.ProtectedNodesOnly:= false;
+  myFindOptions.ProtectedNodesAndEntriesOnly:= false;
   
 
   ApplyFilter:= CB_ResFind_Filter.Checked;
@@ -6783,18 +7019,39 @@ end;
 procedure TForm_Main.CheckFindAllEnabled;
 begin
    if CB_LastModifFrom.Enabled or CB_LastModifUntil.Enabled or CB_CreatedFrom.Enabled or CB_CreatedUntil.Enabled or
-      ( (chkTagsMetad.Checked or chkTagsText.Checked) and
+      ( (chkTagsMetad.Checked or chkTagsEntries.Checked or chkTagsText.Checked) and
          ((FindTagsIncl <> nil) or (FindTagsExcl <> nil) or (FindTagsIncl_NotRegistered <> '') or (FindTagsExcl_NotRegistered <> '')  )) then
       Btn_ResFind.Enabled := true
    else
       Btn_ResFind.Enabled := ( Combo_ResFind.Text <> '' );
 end;
 
+procedure TForm_Main.CB_ResFind_FilterClick(Sender: TObject);
+var
+  Ctrl, Alt: boolean;
+begin
+   if fChangingInCode or (ActiveFile = nil) then exit;
+
+   Ctrl:= CtrlDown;
+   Alt:= AltDown;
+   if Ctrl and (ActiveFolder <> nil) then
+      ActiveFolder.TreeUI.ClickOnTBFilterTree(nil, True)
+   else
+   if Alt then
+      App.ClearFindFilterInAllFolders;
+
+   if Ctrl or ALt then begin
+      fChangingInCode:= True;
+      CB_ResFind_Filter.Checked:= not CB_ResFind_Filter.Checked;
+      fChangingInCode:= false;
+   end;
+end;
+
 procedure TForm_Main.CheckTxtTagsEnabled;
 var
   Enable: boolean;
 begin
-  Enable:= (chkTagsMetad.Checked or chkTagsText.Checked);
+  Enable:= (chkTagsMetad.Checked or chkTagsEntries.Checked or chkTagsText.Checked);
   txtTagsIncl.Enabled:= Enable;
   txtTagsExcl.Enabled:= Enable;
   lbl8.Enabled:= Enable;
@@ -7038,6 +7295,8 @@ end; // Menu_StdEditPopup
 
 procedure TForm_Main.MMTreeMasterNodeClick(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
+
   ActiveTreeUI.CreateParentNode(nil);
 end;
 
@@ -7060,14 +7319,18 @@ begin
   if SS = ssOnlyNodeName then begin
      chkTagsText.Checked:= False;
      chkTagsText.Enabled:= False;
+     chkTagsEntries.Checked:= False;
+     chkTagsEntries.Enabled:= False;
   end
-  else
+  else begin
      chkTagsText.Enabled:= True;
+     chkTagsEntries.Enabled:= True;
+  end;
 end;
 
 procedure TForm_Main.ChangeFindInclToModeOR;
 begin
-   FindTagsIncl:= FindTagsGetModeOR(FindTagsIncl);
+   FindTagsIncl:= TNoteTagArrayUtils.FindTagsToModeOR(FindTagsIncl);
    TagMng.UpdateTxtFindTagsHint(txtTagsIncl, txtTagsIncl.Text, FindTagsIncl, FindTagsIncl_NotRegistered, True);
 end;
 
@@ -7109,17 +7372,17 @@ var
 begin
     if (FindTagsIncl = nil) and (FindTagsIncl_NotRegistered = '') and (txtTagsIncl.Text <> '') and (txtTagsIncl.Text <> EMPTY_TAGS) then begin
        FindTags:= TagMng.GetSearchedIntroducedTags(txtTagsIncl, FindTagsNotRegistered);
-       OnChangeFindTagsInclIntrod(FindTags, FindTagsNotRegistered);
+       OnChangeFindTagsInclIntrod(FindTags, FindTagsNotRegistered, txtTagsIncl);
     end;
 
     if (FindTagsExcl = nil) and (FindTagsExcl_NotRegistered = '') and (txtTagsExcl.Text <> '') and (txtTagsExcl.Text <> EMPTY_TAGS) then begin
        FindTags:= TagMng.GetSearchedIntroducedTags(txtTagsExcl, FindTagsNotRegistered);
-       OnChangeFindTagsExclIntrod(FindTags, FindTagsNotRegistered);
+       OnChangeFindTagsExclIntrod(FindTags, FindTagsNotRegistered, txtTagsExcl);
     end;
 end;
 
 
-procedure TForm_Main.OnChangeFindTagsInclIntrod(FindTags: TFindTags; FindTagsNotRegistered: string);
+procedure TForm_Main.OnChangeFindTagsInclIntrod(FindTags: TFindTags; FindTagsNotRegistered: string; txtTags: TEdit);
 begin
    FindTagsIncl:= FindTags;
    if cbTagFindMode.ItemIndex = 1 then
@@ -7129,9 +7392,9 @@ begin
    CheckFindAllEnabled;
 end;
 
-procedure TForm_Main.OnEndFindTagsInclIntrod(PressedReturn: boolean; FindTags: TFindTags; FindTagsNotRegistered: string);
+procedure TForm_Main.OnEndFindTagsInclIntrod(PressedReturn: boolean; FindTags: TFindTags; FindTagsNotRegistered: string; txtTags: TEdit);
 begin
-   OnChangeFindTagsInclIntrod(FindTags, FindTagsNotRegistered);
+   OnChangeFindTagsInclIntrod(FindTags, FindTagsNotRegistered, txtTagsIncl);
    if PressedReturn then
       txtTagsExcl.SetFocus;
 
@@ -7151,9 +7414,9 @@ begin
 end;
 
 
-procedure TForm_Main.OnChangeFindTagsExclIntrod(FindTags: TFindTags; FindTagsNotRegistered: string);
+procedure TForm_Main.OnChangeFindTagsExclIntrod(FindTags: TFindTags; FindTagsNotRegistered: string; txtTags: TEdit);
 begin
-   FindTagsExcl:= FindTagsGetModeOR(FindTags);
+   FindTagsExcl:= TNoteTagArrayUtils.FindTagsToModeOR(FindTags);
    FindTagsExcl_NotRegistered:= Trim(FindTagsNotRegistered);
    TagMng.UpdateTxtFindTagsHint(txtTagsExcl, txtTagsExcl.Text, FindTagsExcl, FindTagsExcl_NotRegistered, True);
    CheckFindAllEnabled;
@@ -7161,9 +7424,9 @@ end;
 
 
 
-procedure TForm_Main.OnEndFindTagsExclIntrod(PressedReturn: boolean; FindTags: TFindTags; FindTagsNotRegistered: string);
+procedure TForm_Main.OnEndFindTagsExclIntrod(PressedReturn: boolean; FindTags: TFindTags; FindTagsNotRegistered: string; txtTags: TEdit);
 begin
-   OnChangeFindTagsExclIntrod(FindTags, FindTagsNotRegistered);
+   OnChangeFindTagsExclIntrod(FindTags, FindTagsNotRegistered, txtTagsExcl);
    if PressedReturn then
       chkTagsMetad.SetFocus;
 
@@ -7180,6 +7443,7 @@ end;
 
 procedure TForm_Main.chkTagsMetadClick(Sender: TObject);
 begin
+   chkInhTagsFind.Enabled:= chkTagsMetad.Checked;
    CheckFindAllEnabled;
    CheckTxtTagsEnabled;
 end;
@@ -7192,6 +7456,7 @@ end;
 
 procedure TForm_Main.MMTreeNodeFromSelClick(Sender: TObject);
 begin
+  if ActiveFolder = nil then exit;
   ActiveFolder.TreeUI.CreateNodefromSelection;
 end;
 
@@ -7274,6 +7539,7 @@ end;
 
 procedure TForm_Main.MMTreeOutlineNumClick(Sender: TObject);
 begin
+  if ActiveFolder = nil then exit;
   ActiveFolder.TreeUI.OutlineNumberNodes;
 end;
 
@@ -7392,18 +7658,23 @@ end;
 
 
 procedure TForm_Main.MMTreeNavRightClick(Sender: TObject);
+var
+  NavDir: TNavDirection;
 begin
   {
     If the tree has focus, Alt+arrow scrolls the editor;         (Alt+Up, ALt+Down, Alt+Shift+Left,Alt+Shift+Right)
-    if the editor is focused, Alt+arrow scrolls the tree
+    if the editor is focused, navigate the panels or scroll the tree
   }
 
   if ( sender is TMenuItem ) then begin
     if Assigned(ActiveTreeUI) and ActiveTreeUI.Focused then
        ActiveEditor.Navigate(TNavDirection((sender as TMenuItem ).Tag))
     else
-    if Assigned(ActiveEditor) then
-       ActiveTreeUI.Navigate(TNavDirection((sender as TMenuItem).Tag ));
+    if Assigned(ActiveEditor) and (ActiveEditor.NNodeObj <> nil) then begin
+       NavDir:= TNavDirection((sender as TMenuItem).Tag);
+       if not ActiveFolder.NoteUI.NavigatePanels(NavDir) then
+          ActiveTreeUI.Navigate(NavDir);
+    end;
   end;
 end;
 
@@ -7490,7 +7761,7 @@ begin
 
   if assigned(ActiveFolder) then begin
      EnsureNodeAndCaretVisibleInFolders;
-     ActiveFolder.Editor.Refresh;
+     ActiveFolder.NoteUI.Refresh;
   end;
 end;
 
@@ -7516,23 +7787,19 @@ begin
    ForceMode:= false;
    Show:= not MMShowImages.Checked;
 
-   try
-      if CtrlDown then begin
-         if ImageMng.ImagesMode = imImage then begin
-            ActiveFolder.NoteUI.ReloadImagesOnEditor;
-            exit;
-         end
-         else begin
-            Show:= false;
-            ForceMode:= true;
-         end;
+   if CtrlDown then begin
+      if ImageMng.ImagesMode = imImage then begin
+         ActiveFolder.NoteUI.ReloadImagesOnEditor;
+         exit;
+      end
+      else begin
+         Show:= false;
+         ForceMode:= true;
       end;
-
-     ShowImages (Show, ForceMode);
-
-   finally
-     ActiveEditor.RestoreZoomCurrent;
    end;
+
+  ShowImages (Show, ForceMode);
+
 
 end;
 
@@ -7564,7 +7831,6 @@ begin
    Editor:= ActiveEditor;
 
    if CtrlDown or AltDown then begin
-      SS:= Editor.SelStart;
       TB_Images.Down:= not TB_Images.Down;
 
       if CtrlDown then begin
@@ -7576,14 +7842,10 @@ begin
       else
          ActiveFolder.ReconsiderImageDimensionGoalsOnEditor (Editor.SelLength > 0);
 
-      Editor.SelStart:= SS;
-      Application.ProcessMessages;
-      Editor.SelLength:= 0;
    end
    else
       ShowImages (TB_Images.Down, False);
 
-   Editor.RestoreZoomCurrent;
 end;
 
 
@@ -8066,42 +8328,50 @@ end;
 
 procedure TForm_Main.actTVAddNode_ParentExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.CreateParentNode(ActiveTreeUI.FocusedNode);
 end;
 
 procedure TForm_Main.actTVAddNode_AboveExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.AddNode(tnAddAbove);
 end;
 
 procedure TForm_Main.actTVAddNode_ChildExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.AddNode(tnAddChild)
 end;
 
 procedure TForm_Main.actTVAddNode_BelowExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.AddNode(tnAddBelow);
 end;
 
 procedure TForm_Main.actTVAddNode_LastExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.AddNode( tnAddLast );
 end;
 
 procedure TForm_Main.actTVCheckNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.ToggleCheckNode(ActiveTreeUI.FocusedNode);
 end;
 
 procedure TForm_Main.actTVFlaggedNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
    ActiveTreeUI.ToggleNodeFlagged(nil);
 end;
 
 
 procedure TForm_Main.actTVBoldNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.SetNodeBold(ShiftDown );
   if (ActiveControl is TVTree) and assigned(ActiveNNode) then
      TB_Bold.Down := ActiveNNode.Bold;
@@ -8109,11 +8379,13 @@ end;
 
 procedure TForm_Main.actTVNodeTextColorExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.SetNodeColor(true, true, false, ShiftDown );
 end;
 
 procedure TForm_Main.actTVNodeBGColorExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.SetNodeColor(true, false, false, ShiftDown );
 end;
 
@@ -8121,6 +8393,8 @@ procedure TForm_Main.actTVDefaultNodeFontExecute(Sender: TObject);
 var
   ShiftWasDown : boolean;
 begin
+  if ActiveTreeUI = nil then exit;
+
   ShiftWasDown := ShiftDown;
   ActiveTreeUI.SetNodeColor(false, true, true, ShiftWasDown );
   ActiveTreeUI.SetNodeColor(false, false, true, ShiftWasDown );
@@ -8130,99 +8404,118 @@ end;
 
 procedure TForm_Main.actTVSelectNodeImageExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.SetNodeCustomImage;
 end;
 
 
 procedure TForm_Main.actTVChildrenCheckboxExecute(Sender: TObject);    // [dpv]
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.ToggleChildrenCheckbox(ActiveTreeUI.FocusedNode);
 end;
 
 procedure TForm_Main.actTVHideCheckedChildrenExecute(Sender: TObject);
 begin
-   ActiveTreeUI.HideChildNodesUponCheckState (ActiveTreeUI.FocusedNode, true);
+  if ActiveTreeUI = nil then exit;
+  ActiveTreeUI.HideChildNodesUponCheckState (ActiveTreeUI.FocusedNode, true);
 end;
 
 procedure TForm_Main.actTVHideUncheckedChildrenExecute(Sender: TObject);
 begin
+   if ActiveTreeUI = nil then exit;
    ActiveTreeUI.HideChildNodesUponCheckState (ActiveTreeUI.FocusedNode, false);
 end;
 
 procedure TForm_Main.actTVShowNonFilteredExecute(Sender: TObject);
 begin
+   if ActiveTreeUI = nil then exit;
    ActiveTreeUI.ShowNonFilteredNodes (ActiveTreeUI.FocusedNode);
 end;
 
 procedure TForm_Main.actTVDeleteNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.DeleteNode( false );
 end;
 
 procedure TForm_Main.actTVDeleteChildrenExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.DeleteNode( true );
 end;
 
 procedure TForm_Main.actTVMoveNodeUpExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.MoveTreeNode( dirUp );
 end;
 
 procedure TForm_Main.actTVMoveNodeDownExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.MoveTreeNode( dirDown );
 end;
 
 procedure TForm_Main.actTVMoveNodeLeftExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.MoveTreeNode( dirLeft );
 end;
 
 procedure TForm_Main.actTVMoveNodeRightExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.MoveTreeNode( dirRight );
 end;
 
 procedure TForm_Main.actTVPasteNodeNameExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   if (sender is TAction) then
      ActiveTreeUI.PasteNodeName(nil, TPasteNodeNameMode((sender as TAction).Tag));
 end;
 
 procedure TForm_Main.actTVCopyNodeNameExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.CopyNodeName( ShiftDown );
 end;
 
 procedure TForm_Main.actTVCopyNodeTextExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.CopyNodeName( true );
 end;
 
 procedure TForm_Main.actTVCopyNodePathExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.CopyNodePath(nil, false );
 end;
 
 procedure TForm_Main.actTVCopyPathtoEditorExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.CopyNodePath(nil, true );
 end;
 
 
 procedure TForm_Main.actTVVirtualNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveFolder.VirtualNoteProc('');
 end;
 
 procedure TForm_Main.actTVRefreshVirtualNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.VirtualNoteRefresh( KntTreeOptions.ConfirmNodeRefresh );
 end;
 
 procedure TForm_Main.actTVInsertLinkedNNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.InsertLinkedNNode(ActiveTreeUI.FocusedNode);
 end;
 
@@ -8232,6 +8525,8 @@ var
   nnf: TNoteNodeInFolder;
   i: integer;
 begin
+  if ActiveFolder = nil then exit;
+
   NNode:= ActiveFolder.FocusedNNode;
   i:= NNode.Note.GetIndexOfNNodeInFolder(NNode);
   if i = High(NNode.Note.NNodes) then
@@ -8249,6 +8544,7 @@ end;
 
 procedure TForm_Main.actTVUnlinkVirtualNodeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.VirtualNoteUnlink;
 end;
 
@@ -8269,6 +8565,7 @@ end;
 
 procedure TForm_Main.actTVPasteSubtreeLinkedExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.TreeTransferProc(ttPaste, KeyOptions.ConfirmTreePaste, true);
 end;
 
@@ -8276,6 +8573,8 @@ procedure TForm_Main.actTVEncrypNodeExecute(Sender: TObject);
 var
   WasClosed, MustReload: boolean;
 begin
+  if ActiveTreeUI = nil then exit;
+
   WasClosed:= not ActiveFile.EncryptedContentOpened;
 
   if not ActiveFile.CheckAuthorized(True) then exit;
@@ -8290,44 +8589,51 @@ end;
 
 procedure TForm_Main.actTVEraseTreeMemExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.TreeTransferProc(ttClear, false, false);
 end;
 
 procedure TForm_Main.actTVExportExecute(Sender: TObject);
 begin
-  ExportTreeNode;
+  ExportSelectedEditor;
 end;
 
 procedure TForm_Main.actTVSortSubtreeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.SortSubtree(ActiveTreeUI.FocusedNode);
 end;
 
 
 procedure TForm_Main.actTVSortTreeExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.SortTree;
 end; // Sort full tree
 
 procedure TForm_Main.actTVRenameNodeExecute(Sender: TObject);
 begin
+   if ActiveTreeUI = nil then exit;
    ActiveTreeUI.RenameFocusedNode;
 end;
 
 
 procedure TForm_Main.actTVViewAdditColumnsExecute(Sender: TObject);
 begin
+   if ActiveTreeUI = nil then exit;
    ActiveTreeUI.ShowAdditionalColumns(not ActiveTreeUI.AdditionalColumnsAreVisible);
 end;
 
 
 procedure TForm_Main.actTVFilterOutUnflaggedExecute(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   ActiveTreeUI.FilterOutUnflagged (not ActiveTreeUI.FilterOutUnflaggedApplied);
 end;
 
 procedure TForm_Main.TVFilterUsePathClick(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   FindOptions.SearchPathInNodeNames:= not FindOptions.SearchPathInNodeNames;
   TVFilterUsePath.Checked:= FindOptions.SearchPathInNodeNames;
   CB_ResFind_PathInNames.Checked:= FindOptions.SearchPathInNodeNames;
@@ -8336,6 +8642,7 @@ end;
 
 procedure TForm_Main.TVFilterShowChildrenClick(Sender: TObject);
 begin
+  if ActiveTreeUI = nil then exit;
   FindOptions.ShowChildren:= not FindOptions.ShowChildren;
   TVFilterShowChildren.Checked:= FindOptions.ShowChildren;
   ActiveTreeUI.ReapplyFilter;
@@ -8364,6 +8671,7 @@ var
   SubscriptStyle: TSubscriptStyle;
   Numbering: TRxNumbering;
   TextSelected: boolean;
+  EditorNotRO: boolean;
 
 begin
     if (Sender = nil) or (Sender <> ActiveEditor) or (not Sender.Focused) then exit;
@@ -8373,13 +8681,24 @@ begin
     ParagraphAttrib:= Sender.Paragraph;
 
     TextSelected:= ( Sender.SelLength > 0 );
-    TB_EditCut.Enabled := TextSelected;
+    EditorNotRO:= not Sender.MultiEntry and
+                  ((ActiveEditor.FileObj=nil) or
+                   (not ActiveFolder.ReadOnly and ((ActiveNEntry = nil) or not ActiveNEntry.IsReadOnly)));
+
+    TB_EditCut.Enabled := TextSelected and EditorNotRO;
     TB_EditCopy.Enabled := TextSelected;
-    MMEditCut.Enabled := TextSelected;
+    MMEditCut.Enabled := TextSelected and EditorNotRO;
     MMEditCopy.Enabled := TextSelected;
-    RTFMCut.Enabled := TextSelected;
+    RTFMCut.Enabled := TextSelected and EditorNotRO;
     RTFMCopy.Enabled := TextSelected;
     RTFM_RTL.Checked:= ParagraphAttrib.RTL;
+
+    TB_EditPaste.Enabled := EditorNotRO;
+    MMEditPaste.Enabled := EditorNotRO;
+    MMEditDelete.Enabled := EditorNotRO;
+    RTFMPaste.Enabled := EditorNotRO;
+    RTFMPasteAsText.Enabled := EditorNotRO;
+	RTFMDelete.Enabled := EditorNotRO;
 
     if Sender.PlainText and not ConsiderAllOnPlainText then exit;
 
@@ -8501,10 +8820,34 @@ begin
     RTFMPlainText.Enabled:= EditEnabled;
     RTFMFold.Enabled:= RTFandEnabled;
     RTFMUnfold.Enabled:= RTFandEnabled;
+    RTFMExpand.Enabled:= RTFandEnabled;
     RTFM_RTL.Enabled:= EditEnabled;
 end;
 
-procedure TForm_Main.EnableActionsForEditor(VinculatedToNote, SupportsImages, SupportsRegImages: boolean);
+
+procedure TForm_Main.Menu_RTFPopup(Sender: TObject);
+var
+  ShowAll: boolean;
+begin
+    // Undo, Repeat, Delete, "Lookup in WordWeb", "Expand (with markers)", "Tags", "Select All","Word Wrap"
+    ShowAll:= not EditorOptions.MenuReduced or ShiftDown;
+    RTFMUndo.Visible:= ShowAll;
+    RTFMRepeatCmd.Visible:= ShowAll;
+	RTFMDelete.Visible:= ShowAll;
+    RTFMWordWeb.Visible:= ShowAll;
+    RTFMExpand.Visible:= ShowAll;
+    RTFMTags.Visible:= ShowAll;
+    RTFMSelectAll.Visible:= ShowAll;
+    RTFMWordWrap.Visible:= ShowAll;
+end;
+
+
+procedure TForm_Main.EnableActionsForEditor(VinculatedToNote, SupportsImages, SupportsRegImages: boolean;
+                                            HasMultipleEntries: boolean; HasAnyEntryNonVisible: boolean; DisplayingAnyHiddenEntry: boolean);
+var
+  IsNotMain: boolean;
+  ShowOnlyWithMultEntryOption: boolean;
+  Layout: string;
 begin
     MMInsertMarkLocation.Enabled := VinculatedToNote;
     MMBkmSet_.Enabled:= VinculatedToNote;
@@ -8516,6 +8859,52 @@ begin
     RTFMTags.Enabled:= VinculatedToNote;
     if (not VinculatedToNote) then
        RTFMTags.Hint:= '';
+
+    IsNotMain:= (ActiveNEntry <> nil) and not ActiveNEntry.IsMain;
+
+    if not VinculatedToNote or (ActiveFolder = nil) then
+       RTFMEntry_.Visible:= False
+
+    else begin
+       RTFMEntry_.Visible:=   (HasMultipleEntries or HasAnyEntryNonVisible or ActiveFolder.NoteAdvOptions.EnableAdvEditionInSingleEntryNotes);
+       ShowOnlyWithMultEntryOption:= (HasMultipleEntries or HasAnyEntryNonVisible);
+
+
+       RTFMHidden.Visible:= ShowOnlyWithMultEntryOption;
+       RTFMShowHidden.Visible:= ShowOnlyWithMultEntryOption;
+       RTFMMain.Visible:= ShowOnlyWithMultEntryOption;
+       RTFMEncryp.Visible:= ShowOnlyWithMultEntryOption;
+       RTFMReadOnly.Visible:= ShowOnlyWithMultEntryOption;
+       RTFMHideAgain.Visible:= ShowOnlyWithMultEntryOption;
+       RTFMDeleteEntry.Visible:= ShowOnlyWithMultEntryOption or ActiveFolder.NoteUI.MultipleVisibleEditors;
+       RTFMHdWh.Visible:= ShowOnlyWithMultEntryOption;
+       RTFMOnlyFLines.Visible:= ShowOnlyWithMultEntryOption;
+       RTFMSwLayout.Visible:= ShowOnlyWithMultEntryOption;
+       RTFMEditEntry.Visible:= ShowOnlyWithMultEntryOption;
+
+       if ShowOnlyWithMultEntryOption then begin
+          RTFMHidden.Checked:=   (ActiveNEntry <> nil) and ActiveNEntry.IsHidden;
+          RTFMHidden.Enabled:=   (ActiveNEntry <> nil);
+          RTFMShowHidden.Enabled:= HasAnyEntryNonVisible;
+          RTFMMain.Enabled:=     IsNotMain;
+          RTFMMain.Checked:=     (ActiveNEntry <> nil) and ActiveNEntry.IsMain;
+          RTFMEncryp.Enabled:=   (ActiveNEntry <> nil);
+          RTFMEncryp.Checked:=   (ActiveNEntry <> nil) and ActiveNEntry.IsEncrypted;
+          RTFMReadOnly.Checked:= (ActiveNEntry <> nil) and ActiveNEntry.IsReadOnly;
+          RTFMHideAgain.Enabled:=  DisplayingAnyHiddenEntry;
+          RTFMDeleteEntry.Enabled:=   (ActiveNEntry <> nil);
+          RTFMHdWh.Enabled:=        (ActiveEditor <> nil) and ActiveEditor.MultiEntry;
+          RTFMOnlyFLines.Enabled:=  (ActiveEditor <> nil) and ActiveEditor.MultiEntry;
+          RTFMEditEntry.Enabled:= (ActiveEditor <> nil) and ActiveEditor.MultiEntry;
+
+          if ActiveFolder.NoteUI.IsQueryLayout then
+             Layout:= GetRS(sEntry19)
+          else
+             Layout:= GetRS(sEntry18);
+          RTFMSwLayout.Caption:= GetRS(sEntry30) + Layout;
+       end;
+    end;
+
 end;
 
 procedure TForm_Main.ShowNodeChromeState(TreeUI: TKntTreeUI);
@@ -8639,6 +9028,7 @@ begin
         SelectStatusBarGlyph(false);
         StatusBar.Hint := '';
         actFileSave.Enabled:= false;
+        actFileSave.Hint:= GetRS(sFile31);
       end
       else begin
          if (ActiveFile.FileName <> '') then
@@ -8665,24 +9055,26 @@ end; // UpdateOpenFile
 procedure TForm_Main.UpdateFileModifiedState;
 var
   status: string;
-  WasModif, Modif: boolean;
   F: TKntFile;
 begin
    F:= ActiveFile;
    if not assigned(F) then exit;
+   if Boolean(actFileSave.Tag) = ActiveFile.Modified then exit;
 
-   WasModif:= actFileSave.Enabled;
-   Modif:= ActiveFile.Modified;
-   actFileSave.Enabled:= Modif;
-   if WasModif = Modif then exit;
 
-   if Modif then
-      status:= GetRS(sMain44)      // MOD
-   else
-   if KeyOptions.AutoSave then
-      status:= GetRS(sMain43)   // Auto
-   else
-      status:= GetRS(sMain45);  // Saved
+   if ActiveFile.Modified then begin
+      status:= GetRS(sMain44);           // MOD
+      actFileSave.Hint:= GetRS(sFile31);
+      actFileSave.Tag:= 1;               // MOD
+   end
+   else begin
+      actFileSave.Hint:= GetRS(sFile31) + GetRS(sFile32);
+      actFileSave.Tag:= 0;         // No changes
+      if KeyOptions.AutoSave then
+         status:= GetRS(sMain43)   // Auto
+      else
+         status:= GetRS(sMain45);  // Saved
+   end;
 
    Statusbar.Panels[PANEL_STATUS].Text := status;
 end;
@@ -8728,9 +9120,11 @@ begin
          Editor:= myFolder.Editor;
          ClipCapMng.ShowState;
          UpdateAlarmStatus;
-         Editor.SetMargins;
+         myFolder.NoteUI.SetMargins;
          UpdateWordWrap;
          Editor.CheckWordCount(true);
+         if not myFolder.Modified then
+            Editor.Modified:= false;
          Editor.Change;                 // It will only refresh UI if there is changes
          RxChangedSelection(Editor, true);
 
@@ -8740,7 +9134,7 @@ begin
          ShowInsMode;
 
          if MMAlternativeMargins.Checked then
-            Editor.Refresh;
+            myFolder.NoteUI.Refresh;
       end;
 
     except

@@ -1,4 +1,8 @@
-﻿Three .INI options related to RTL activation have been added: RTLkeyShct, IMEAutoKeyboard, IMEAutoFont  (information on their usage can be found in the help file: Configuring Keynote -> KeyNote.ini file settings)
+﻿You can create multiple entries per note, where each entry can behave like a current-style note, supporting all the existing functionality, such as images and collapsible text blocks. They can also be set as hidden, read only, individually encrypted or have its own tags. See "Entries in a note" in help file
+The editor's context menu displays fewer items by default, hiding those that are used less frequently. You can access the full menu by using Shift+Right-Click. You can disable this behavior, showing always all items, by using the "MenuReduce" INI option.
+You can clear the find search filter in all folders at once, with Alt+Click on "Filter nodes" button or "Filter folder[s]" option (in Find All tab)
+Alt+Clicking the save button will force the file to be saved, even if it is not marked as modified (MOD), including settings which, if changed, would not otherwise trigger the file to be marked as modified, such as, eg, width and visibility of Tree panel, active folder and node
+Three .INI options related to RTL activation have been added: RTLkeyShct, IMEAutoKeyboard, IMEAutoFont  (information on their usage can be found in the help file: Configuring Keynote -> KeyNote.ini file settings)
 You can fold text, hiding its content except for a small fragment used as a visible excerpt. You can manage collapsed blocks to simplify visibility, to treat certain text as a kind of archive, etc.
 When folding, you can insert a second space to force the point where you want the visible excerpt to end
 When exporting you can decide to unfold, remove or keep unchanged folded text

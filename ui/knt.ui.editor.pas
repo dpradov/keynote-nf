@@ -26,6 +26,7 @@ uses
    System.StrUtils,
    System.AnsiStrings,
    System.IniFiles,
+   System.Math,
    Vcl.Clipbrd,
    Vcl.Graphics,
    Vcl.FileCtrl,
@@ -53,6 +54,7 @@ type
 type
   TKntRichEdit= class;
   TChangedSelectionEvent = procedure(Sender: TKntRichEdit; ConsiderAllOnPlainText: boolean = false) of object;
+  TEditorChangedEvent = procedure(Sender: TKntRichEdit) of object;
 
 
 //======================================
@@ -90,11 +92,15 @@ type
     fFolderObj: TObject;
     fNNodeObj:  TObject;
     fNEntryObj: TObject;
+    fMultiEntries: boolean;
+    fNEntriesUIObj: TObject;
 
     FAutoIndent : boolean;
     FUseTabChar : boolean;
     FTabSize : byte;
     FRecreateWndProtect : boolean;
+
+    FNavigatePanelsEnabled: boolean;
 
    	// Fields initialized in Folder.ConfigureEditor. Also in CreateScratchEditor()
     FPlainText: boolean;
@@ -109,7 +115,9 @@ type
 
     FIgnoreSelectionChange: boolean;
     FChangedSelection: TChangedSelectionEvent;
+    FEditorChanged: TEditorChangedEvent;
     FLinkHover: TCharRange;
+    FIgnoreNextKeyPress: boolean;
 
     FKeepEndCR: boolean;       // in folded block open in floating editor
 
@@ -150,6 +158,8 @@ type
     property FolderObj: TObject read fFolderObj;
     property NNodeObj: TObject read fNNodeObj;
     property NEntryObj: TObject read fNEntryObj;
+    property NEntriesUIObj: TObject read fNEntriesUIObj;
+    property MultiEntry: boolean read fMultiEntries;
 
     class property Copying: boolean read FCopying write FCopying;
     class property FoldingInScrapbook: boolean read FFoldingInScrapbook write FFoldingInScrapbook;
@@ -161,9 +171,10 @@ type
     property DoRegisterNewImages: boolean read GetDoRegisterNewImages;
     property Chrome: TChrome read FChrome write FChrome;
     property ZoomGoal: integer read FZoomGoal;
-    property ZoomCurrent: integer read FZoomCurrent;
+    property ZoomCurrent: integer read FZoomCurrent write FZoomCurrent;
 
-    procedure SetVinculatedObjs(FileObj, FolderObj, NNodeObj, NEntryObj: TObject);
+    procedure SetVinculatedObjs(FileObj, FolderObj, NNodeObj, NEntryObj: TObject; NEntriesUIObj: TObject; MultiEntry: boolean);
+    procedure SetVinculatedEntryObj(NEntryObj: TObject);
     function ContainsRegisteredImages: boolean;
 
     procedure SetLangOptions(AfterChangeRTL: boolean);
@@ -174,9 +185,11 @@ type
     property RecreateWndProtect : boolean read FRecreateWndProtect write FRecreateWndProtect;
 
     property OnChangedSelection: TChangedSelectionEvent read FChangedSelection write FChangedSelection;
+    property OnEditorChanged: TEditorChangedEvent read FEditorChanged write FEditorChanged;
     procedure ChangedSelection; virtual;
     procedure Change; override;
     function GetSelectedImageID: integer;
+    property NavigatePanelsEnabled: boolean read FNavigatePanelsEnabled write FNavigatePanelsEnabled;
 
     function FontInfoString : string;
     function ParaInfoString : string;
@@ -188,9 +201,8 @@ type
     procedure GetIndentInformation(var Indent: integer; var NextIndent: integer;
                                    var LineStr: string; var posBegin : integer;
                                    paragraphMode: boolean= false);
+    function IsVerticalScrollBarVisible: boolean;
 
-    procedure GetLinkAtCursor(var URL: string; var TextURL: string;
-                              var LeftE: integer; var RightE: integer; SelectURL: boolean= true);
     function GetWordAtCursor(const LeaveSelected : boolean;
                              const IgnoreActualSelection: boolean = False;
                              const DiscardKNTHiddenCharacters: boolean= True;
@@ -311,6 +323,7 @@ type
   function PrepareRTFtoBeExpanded(RTFIn: AnsiString; var RTFOut: AnsiString; Editor: TKntRichEdit; var KeepEndCR: boolean; ExpandWithMarkers: boolean): boolean;
   function PositionInFoldedBlock(const TxtPlain: string; PosSS: integer; Editor: TRxRichEdit; var pBeginBlock, pEndBlock: integer): boolean;
   function PositionInFoldedBlock_FindAll(const TxtPlain: string; PosSS: integer; var pBeginBlock, pEndBlock: integer): boolean;
+  function PositionInNonVisibleExtractOfFoldedBlock(const TxtPlain: string; var SS: integer; Editor: TRxRichEdit; CorrectPos: boolean = false): boolean;
   function OpenTagsConcatenated(PosTag, Lo: integer; const TxtPlain: string): boolean;
   function GetBlockAtPosition(const TxtPlain: string; PosSS: integer; Editor: TRxRichEdit;
                               var pBeginBlock, pEndBlock: integer; FoldedBlock: boolean;
@@ -343,6 +356,15 @@ type
 
 procedure LoadFoldingBlockInfo;
 procedure SaveFoldingBlockInfo(LV: TListView);
+
+function GetLinkAtCursor(Editor: TRxRichEdit; var URL: string; var TextURL: string;
+                          var LeftE, RightE: integer; SelectURL: boolean= true): boolean; forward;
+
+
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
+function GetDebugRTFTextPlain(str: AnsiString): AnsiString; forward;
+function GetDebugRTFText(str: String): String; forward;
+{$ENDIF}
 
 
 const
@@ -384,6 +406,7 @@ uses
    knt.ui.tagSelector,
    knt.ui.TagMng,
    knt.ui.floatingEditor,
+   knt.ui.noteEntries,
    knt.App,
    knt.RS
   ;
@@ -400,6 +423,31 @@ const
 
   procedure RemoveKNTHiddenCharactersFromEditor (Editor: TRxRichEdit; selection: boolean= true); forward;
   function GetRichEditorWithNoKNTHiddenCharacters (Editor: TRxRichEdit; HiddenMarksToRemove: THiddenMarks; const selection: boolean= true): TRxRichEdit; forward;
+
+
+
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
+function GetDebugRTFTextPlain(str: AnsiString): AnsiString;
+begin
+  Result:= StringReplace(str, KNT_RTF_HIDDEN_MARK_L_CHAR,            '[', [rfReplaceAll]);
+  Result:= StringReplace(Result, KNT_RTF_HIDDEN_MARK_R_CHAR,         ']', [rfReplaceAll]);
+  Result:= StringReplace(Result, KNT_RTF_HIDDEN_MARK_EndLink_CHAR,   'º', [rfReplaceAll]);
+  Result:= StringReplace(Result, KNT_RTF_HIDDEN_MARK_AUX,            '^^^^^^^^^^', [rfReplaceAll]);
+  Result:= StringReplace(Result, #13,                                '#', [rfReplaceAll]);
+end;
+
+function GetDebugRTFText(str: String): String;
+begin
+  Result:= StringReplace(str, KNT_RTF_HIDDEN_MARK_L,            '\[[[', [rfReplaceAll]);
+  Result:= StringReplace(Result, KNT_RTF_HIDDEN_MARK_R,         '\]]]', [rfReplaceAll]);
+  Result:= StringReplace(Result, KNT_RTF_HIDDEN_MARK_EndLink,   '\ººº', [rfReplaceAll]);
+  Result:= StringReplace(Result, KNT_RTF_HIDDEN_MARK_AUX,    '^^^^^^^^^^', [rfReplaceAll]);
+  Result:= StringReplace(Result, #13,                              '#', [rfReplaceAll]);
+  Result:= StringReplace(Result, #10,                              '#', [rfReplaceAll]);
+end;
+
+{$ENDIF}
+
 
 
 function CreateAuxRichEdit: TAuxRichEdit;
@@ -522,7 +570,11 @@ begin
   FUseTabChar := true;
   FTabSize := DEF_TAB_SIZE;
 
+  FEditorChanged:= nil;
+  FChangedSelection:= nil;
   FIgnoreSelectionChange:= false;
+  FNavigatePanelsEnabled:= False;
+  FIgnoreNextKeyPress:= false;
   DraggingImageID:= 0;
 
   FZoomGoal:= 100;
@@ -558,14 +610,20 @@ begin
   inherited Destroy;
 end;
 
-procedure TKntRichEdit.SetVinculatedObjs(FileObj, FolderObj, NNodeObj, NEntryObj: TObject);
+procedure TKntRichEdit.SetVinculatedObjs(FileObj, FolderObj, NNodeObj, NEntryObj: TObject; NEntriesUIObj: TObject; MultiEntry: boolean);
 begin
    fFileObj:= FileObj;
    fFolderObj:= FolderObj;
    fNNodeObj:= NNodeObj;
    fNEntryObj:= NEntryObj;
+   fNEntriesUIObj:= NEntriesUIObj;
+   fMultiEntries:= MultiEntry;
 end;
 
+procedure TKntRichEdit.SetVinculatedEntryObj(NEntryObj: TObject);
+begin
+  fNEntryObj:= NEntryObj;
+end;
 
 procedure TKntRichEdit.SetLangOptions(AfterChangeRTL: boolean);
 var
@@ -585,7 +643,7 @@ function TKntRichEdit.ContainsRegisteredImages: boolean;
 var
   ImgIDs: TImageIDs;
 begin
-  ImgIDs:= ImageMng.GetImagesIDInstancesFromTextPlain (TextPlain);
+  ImgIDs:= ImageMng.GetImagesIDInstancesFromTextPlain (TextPlain, True);
   Result:= (ImgIDs <> nil);
 end;
 
@@ -602,7 +660,7 @@ begin
        NNodeObj:= Self.NNodeObj;
        NEntryObj:= Self.NEntryObj;
        FolderObj:= Self.FolderObj;
-       Result:= True;
+       Result:= (Self.NEntryObj <> nil);
    end
    else
    if (ParentEditor <> nil) then
@@ -1244,7 +1302,9 @@ begin
 end;
 
 
-procedure MarkEndVisibleExtract(RTFAux : TAuxRichEdit; TextPlain: String; OffsetVisibleExtract: Integer = 1; MinLenExtract: integer = 0);
+procedure MarkEndVisibleExtract(RTFAux : TAuxRichEdit; const TextPlain: String;
+                                OffsetVisibleExtract: Integer = 1; OffsetInTextPlain: Integer = 0;
+                                MinLenExtract: integer = 0);
 var
   Len: integer;
   p: integer;
@@ -1252,39 +1312,144 @@ var
   TxtLower: string;
   URLType: TKNTURL;
 
+  { OffsetVisibleExtract refers to the current content of RTFAux.
+    TextPlain may not be identical to RTFAux.TextPlain, as markers placed beforehand to identify the end of previous
+    visible extracts may have been inserted into RTFAux. OffsetInTextPlain corresponds to the number of these additional
+    characters in RTFAux (added at the beginning), which must be taken into account when using TextPlain in
+    synchronization with OffsetVisibleExtract }
+
    function GetRestOfSentence(const Text: string; PosInsideSentence: integer): string;
    var
      p, pR_Scope, i: integer;
      TextLen: integer;
+     Str, URLStr, TxtSel: string;
+     pFirstNonSpace, pL_link, pR_link, pFold: integer;
+     InsideHiddenMarker, SpacePending, SpaceOrTabPending: boolean;
+
+     procedure SearchNextHyperlink;
+     var
+        pH, pFH, pFH_End: integer;
+     begin
+         if pL_Link = Integer.MaxValue then exit;
+
+         pL_link:= Integer.MaxValue;
+         pR_link:= Integer.MaxValue;
+
+         pFH:= pos(KNT_RTF_HIDDEN_MARK_L_CHAR + KNT_RTF_HIDDEN_LINK, Str, p-PosInsideSentence+1);     // $11L ... $12
+         pH:= pos('HYPERLINK', Str, p-PosInsideSentence+1);
+
+         if (pH > 0) and ((pH < pFH) or (pFH = 0)) then begin
+            RTFAux.SelStart:= 0;
+            RTFAux.SelLength:= 0;
+            RTFAux.SelStart:= pH + PosInsideSentence + Length('HYPERLINK');
+            if GetLinkAtCursor(RTFAux, URLStr, TxtSel, pL_link, pR_link) then begin
+               inc(pL_link);
+               // pR_link returned by GetLinkAtCursor corresponds to the cursor position immediately after the hyperlink
+               if URLStr = KNT_FOLDED_BLOCK_URL then
+                  pFold:= pL_Link;
+            end;
+         end
+         else
+         if (pFH > 0) then begin
+            pFH_End:= pos(KNT_RTF_HIDDEN_MARK_R_CHAR, Str, pFH);
+            if pFH_End > 0 then begin
+               pL_link:= pFH + PosInsideSentence;
+               pR_link:= pFH_End + PosInsideSentence;
+               if Pos(KNT_RTF_FOLDED_LINK_BLOCK_CHAR, Str, pFH) = pFH then
+                  pFold:= pL_Link;
+            end;
+         end;
+     end;
+
    begin
      { We have a position (PosInsideScope) located within a sentence. We have to locate
-       the end of it and return it from that initial position
-       .... [ ......  X ....... ] ....
+       the end of it and return the fragment from that position
 
         #9: TAB   #7:column separator in Tables
-
         KNT_RTF_HIDDEN_MARK_EndLink_CHAR = Chr(19);    // 19 (#$13): DC3 (Device Control 3)
         #$FFFC = Unicode Character (U+FFFC)  Object Replacement Character   https://www.compart.com/en/unicode/U+FFFC
+
+      We must ignore a period (.) as a sentence terminator if it occurs within a hyperlink, as hyperlinks are permitted
+      within visible excerpts. Furthermore, we must account for the fact that hyperlinks may be in a collapsed state.
+      The same applies to a sequence of two spaces if they are found within a hyperlink.
+
+      It should also be noted that a hidden marker (e.g., $11B2$12) may exist between the period and the space, or 
+      between the first and second space. These markers must be ignored to correctly identify the cut-off points for the
+      visible excerpt; otherwise, the user might not understand why the specified criteria are not being followed.
      }
 
-     pR_Scope:= Pos(#13, Text, PosInsideSentence) -1;
+
+
+     p:= PosInsideSentence;
+     pL_link:= 0;
+     pFold:= Integer.MaxValue;
      TextLen:= Text.Length;
+
+     pR_Scope:= Pos(#13, Text, p) -1;
      if pR_Scope <= -1 then
         pR_Scope:= TextLen;
 
+     Str:= Copy(Text, PosInsideSentence, pR_Scope - PosInsideSentence +1);
+     pFirstNonSpace:= PosFirstNonSpace(Str);
+
+     SearchNextHyperlink;          // -> pL_link, pR_link
+
      if pR_Scope <= MinLenExtract then
-        Result:= Copy(Text,1, MinLenExtract)
+        Result:= Copy(Text,1, Min(MinLenExtract, pFold))
 
      else begin
-        p:= 1;
-        for p := PosInsideSentence + 1 to pR_Scope do
-          if ((Text[p] = '.') and ((p >= TextLen) or (Text[p+1] in [' ', #9]))) or (Text[p] = #7)
-                 or (Text[p] = KNT_RTF_HIDDEN_MARK_EndLink_CHAR)
-                 or (Text[p] = #$FFFC) then
+        SpaceOrTabPending:= false;
+        SpacePending:= false;
+        InsideHiddenMarker:= false;
+
+        for p := PosInsideSentence to pR_Scope do begin
+           if p = pFold then
+              break;
+
+           if (Text[p] = KNT_RTF_HIDDEN_MARK_L_CHAR) then begin
+              InsideHiddenMarker:= True;
+              continue;
+           end;
+           if InsideHiddenMarker then begin
+              if (Text[p] = KNT_RTF_HIDDEN_MARK_R_CHAR) then
+                 InsideHiddenMarker:= false;
+              continue;
+           end;
+
+          if (Text[p] = #7)
+              or (Text[p] = KNT_RTF_HIDDEN_MARK_EndLink_CHAR)
+              or (Text[p] = #$FFFC) then
              break;
 
+          if (p > pR_link) then
+             SearchNextHyperlink;          // -> pL_link, pR_link
+
+          if (p < pL_Link) then begin
+             if (Text[p] = ' ') and (SpacePending or SpaceOrTabPending) then
+                break;
+
+             if (Text[p] = #9) and SpaceOrTabPending then
+                break;
+
+             SpacePending:= false;
+             SpaceOrTabPending:= false;
+
+             if (Text[p] = '.') then
+                SpaceOrTabPending:= true;
+
+             if (Text[p] = ' ') and (p >= pFirstNonSpace) then
+                SpacePending:= true;
+          end
+          else begin
+             SpacePending:= false;
+             SpaceOrTabPending:= false;
+          end;
+
+        end;
+
+
         if p <= pR_Scope then begin
-           if Text[p] = #$FFFC then
+           if (p = pFold) or (Text[p] = #$FFFC) or (SpacePending and (p < pR_Scope)) then
               dec(p);
            pR_Scope:= p;
         end;
@@ -1293,43 +1458,22 @@ var
    end;
 
 begin
-  { If two spaces are found, they will be used as the end of the visible extract, otherwise the entire sentence will be used
-   --or until the appearance of a link or an image  }
+  { If two spaces are found, they will be used as the end of the visible extract, otherwise the entire sentence will be used }
 
-  Txt:= GetRestOfSentence(TextPlain, OffsetVisibleExtract);
-  p:= pos('  ', Txt, PosFirstNonSpace(Txt));               // End at the first double space we find
-  if p > 0 then
-     delete(Txt, p+1, Length(Txt));
+  Txt:= GetRestOfSentence(TextPlain, OffsetVisibleExtract - OffsetInTextPlain);
 
-  p:= pos('HYPERLINK', Txt);        // Do not include hyperlink texts, truncate at that point
-  if p > 0 then
-     delete(Txt, p-1, Length(Txt));
+  if Txt <> '' then begin
+     p:= Length(Txt) + OffsetVisibleExtract;
+     if Copy(Txt, Length(Txt)-Length(KNT_RTF_END_FOLDED_WITHOUT_v0_CHAR) + 1,
+                  Length(KNT_RTF_END_FOLDED_WITHOUT_v0_CHAR) ) = KNT_RTF_END_FOLDED_WITHOUT_v0_CHAR then
+        dec(p, Length(KNT_RTF_END_FOLDED_WITHOUT_v0_CHAR));
+  end
+  else
+     p:= OffsetVisibleExtract;
 
-  if (p = 1) and (Copy(Txt, 1, Length(KNT_RTF_BEGIN_FOLDED_PREFIX_CHAR)) = KNT_RTF_BEGIN_FOLDED_PREFIX_CHAR) then
-     p:= 0
-
-  else begin
-    // If the hyperlink text matches the URL, the text obtained from TextPlain may not return HYPERLINK
-    // Therefore, if we find any of the known prefixes, we will also cut there.
-    TxtLower:= Txt.ToLower;
-    for URLType := low( TKNTURL ) to high( TKNTURL ) do begin
-      if URLType = urlUndefined then continue;
-      p := pos( KNT_URLS[URLType], TxtLower );
-      if p > 0 then begin
-         delete(Txt, p-1, Length(Txt));
-         delete(Txt, p-1, Length(TxtLower));
-      end;
-    end;
-
-    p:= Length(Txt) + OffsetVisibleExtract -1;
-    if Copy(Txt, Length(Txt)-Length(KNT_RTF_END_FOLDED_WITHOUT_v0_CHAR) + 1,
-                 Length(KNT_RTF_END_FOLDED_WITHOUT_v0_CHAR) ) = KNT_RTF_END_FOLDED_WITHOUT_v0_CHAR then
-       dec(p, Length(KNT_RTF_END_FOLDED_WITHOUT_v0_CHAR));
-  end;
-
-  RTFAux.SelStart:= p;
+  RTFAux.SelStart:= p - 1;
   RTFAux.SelLength:= 0;
-  RTFAux.SelText:= KNT_RTF_HIDDEN_MARK_AUX_CHAR;
+  RTFAux.SelText:= KNT_RTF_HIDDEN_MARK_AUX;
 end;
 
 
@@ -1536,6 +1680,10 @@ var
    ImagesMode: TImagesMode;
    ReconsiderImageDimensionsGoalBAK: boolean;
    ContainsTables: boolean;
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
+   rtfPlainDbg: AnsiString;
+   rtfDbg: String;
+{$ENDIF}
 
 
    procedure CheckCreateResult (N: Integer);
@@ -1653,6 +1801,11 @@ begin
 
   Log_StoreTick('PrepareRTFtoBeFolded - BEGIN', 4, +1);
 
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
+   rtfDbg:= GetDebugRTFText(RTFin);
+{$ENDIF}
+
+
   ReconsiderImageDimensionsGoalBAK:= ImageMng.ReconsiderImageDimensionsGoal;
   try
      ImagesMode:= imLink;
@@ -1703,10 +1856,10 @@ begin
 
      RTFAux.SelStart:= 0;
      RTFAux.SelLength:= FOLDED_BLOCK_VISIBLE_EXTRACT_MAX_LENGTH;
-     MarkEndVisibleExtract(RTFAux, RTFAux.TextPlain(True), 1, MinLenExtract);       // We will insert #$14 to indicate the final position of that visible excerpt
+     MarkEndVisibleExtract(RTFAux, RTFAux.TextPlain(True), 1, 0, MinLenExtract);       // We will insert KNT_RTF_HIDDEN_MARK_AUX chars to indicate the final position of that visible excerpt
 
      if KeepEndCR and (Pos(KNT_RTF_HIDDEN_MARK_L + KNT_RTF_HIDDEN_FOLD_INF, RTFIn, 1) = 0) then begin
-        RTFAux.SelStart:= RTFAux.SelStart + 1;
+        RTFAux.SelStart:= RTFAux.SelStart + Length(KNT_RTF_HIDDEN_MARK_AUX);
         InsertMarker(RTFAux, 'f', 1);               // f: Folded inf. 1 -> Keep end carriage return        //'\v\'11f0\'12\v0'
      end;
 
@@ -1719,6 +1872,11 @@ begin
      RTFAux.SelAttributes.Size:= 4;              // To make sure that the size of the following text has it own \fsN command and it will not deleted together with the aux NFHDR_ID word
      RTFAux.SelStart:= Length(NFHDR_ID);
      RTFAux.SelAttributes.Color:= clBlack;
+
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
+     rtfDbg:= GetDebugRTFText(RTFAux.RtfText);
+{$ENDIF}
+
 
      if ContainsTables then begin
         RTFIn:= RTFAux.RtfText;
@@ -1764,8 +1922,19 @@ begin
   ReplaceWith:= StringReplace(ReplaceWith, KNT_RTF_HIDDEN_MARK_R, KNT_RTF_HIDDEN_MARK_R +'\v0 ', [rfReplaceAll]);
   ReplaceWith:= ReplaceWith + '\v ';
 
+  // Although it may not be common, we will allow the visible excerpt of a folded block to contain one or more images
+  if (ActiveFolder.ImagesMode = imImage) and (Pos(KNT_IMG_LINK_PREFIX, ReplaceWith, 1) > 0) then begin
+     var ReplaceWithWithProcessedImages: AnsiString;
+     ImagesMode:= ActiveFolder.ImagesMode;
+     ReplaceWithWithProcessedImages:= ImageMng.ProcessImagesInRTF(ReplaceWith, '', ImagesMode, '', 0, false);
+     if ReplaceWithWithProcessedImages <> '' then
+        ReplaceWith:= ReplaceWithWithProcessedImages;
+  end;
+
+
   Len:= p - pI +  Length(KNT_RTF_HIDDEN_MARK_AUX);           // Length to be replaced
   RemoveReplace(pI, ReplaceWith);
+  pI:= p + 1;
 
   repeat
      pI:= Pos(LINK_PREFIX, RTFIn, pI);                      // LINK_PREFIX = '{\field{\*\fldinst{HYPERLINK ';
@@ -2047,6 +2216,10 @@ var
    ImagesMode: TImagesMode;
    ReconsiderImageDimensionsGoalBAK: boolean;
    ProcessedTables: boolean;
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
+   rtfPlainDbg: AnsiString;
+   rtfDbg: string;
+{$ENDIF}
 
 
    procedure CheckCreateResult (N: Integer);
@@ -2082,8 +2255,29 @@ var
    end;
 
    procedure RemoveReplace_EnsureHiddenMarksNotVisible (pIni, pEnd: integer; LengthToBeReplaced: integer; const AddFinal: AnsiString = '');
+   var
+     pI, pF: integer;
+     LinkStr: AnsiString;
    begin
      ReplaceWith:= Copy(RTFIn, pIni, pEnd - pIni);
+
+     LinkStr:= '';
+
+     pI:= 0;
+     repeat
+        pI:= Pos(KNT_RTF_FOLDED_LINK_PREFIX, ReplaceWith, pI+1);
+        if pI > 0 then begin
+           pF:= Pos(KNT_RTF_HIDDEN_MARK_R, ReplaceWith, pI);
+           if pF > 0 then begin
+              if RTFLinkFoldedToLink(ReplaceWith, pI, pF, LinkStr) then                // -> LinkStr: Hyperlink RTF "unfold"
+                 ReplaceWith:= Copy(ReplaceWith,1,pI-1) + LinkStr + Copy(ReplaceWith, pF+Length(KNT_RTF_HIDDEN_MARK_R), pEnd-pF - Length(KNT_RTF_HIDDEN_MARK_R));
+              pI:= pF;
+           end
+           else
+              break;
+        end;
+     until pI = 0;
+
      ReplaceWith:= StringReplace(ReplaceWith, KNT_RTF_HIDDEN_MARK_L, '\v' + KNT_RTF_HIDDEN_MARK_L, [rfReplaceAll]);
      ReplaceWith:= StringReplace(ReplaceWith, KNT_RTF_HIDDEN_MARK_R, KNT_RTF_HIDDEN_MARK_R +'\v0 ', [rfReplaceAll]);
      if AddFinal <> '' then
@@ -2335,6 +2529,48 @@ begin
      pIplain_Last1stLevelBlock:= 0;
      Num1stLevelBlocks:= 0;
 
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
+     rtfPlainDbg:= GetDebugRTFTextPlain(TextPlain);
+     rtfDbg:= GetDebugRTFText(RTFAux.RtfText);
+{$ENDIF}
+
+
+    (* MARK*1
+       Instead of using the special character $14 (which is stored as 4 characters in RTF, "\'14", and implies a 1-byte offset in PlainText),
+       we will use standard ASCII characters —a combination rare enough that we need not worry about it appearing within the block to be
+       folded: KNT_RTF_HIDDEN_MARK_AUX = ' =.KnOtE= ' 
+       The reason is as follows:
+       I have encountered an unexpected, problematic situation involving the use of the "Consolas" font. If the point where
+       the $14 character is to be inserted falls within text using the Consolas font (defined in the font table, \fonttbl, as
+       {\f1\fnil Consolas;}), the RTF does not simply grow by 3 or 4 characters as anticipated (3 or 4, as noted below); instead, the
+       RTF engine forces the insertion of a command to switch to another font ({\f3\fnil\fcharset0 Consolas;}) before the mark, 
+       and another command after it to restore the original font.
+
+       In other words, instead of
+         \f1 Visible extract \'12 hidden part
+       we get:
+         \f1 Visible extract \f3\'12\f1 hidden part
+
+        This causes the generated RTF to be incorrect, potentially triggering an exception or resulting in a well-formed but unusable
+        RTF text that does not reflect the expected content. If this is detected before the note has been saved, it is always possible
+        to undo the creation of the folded block (by pressing Undo, or Ctrl+Z). However, if this is not done —and even if the block 
+        cannot be displayed or extracted in older versions— the issue can still be corrected, as the problem lies not in the creation
+        of the block itself, but in how it is previewed or unfolded.
+        In many cases, this may not occur; in recent versions, if the text selected for folding includes the carriage return of the 
+        last line, the creation of the folded block will also insert the code `\11f1\12` alongside the hidden marker indicating the end
+        of the visible excerpt. Much like the insertion of `\14`, these characters also trigger a change in font, that will be 
+        persisted in the created folded block. When later, preparing the RTF to be expanded, the `\14` is inserted, that font change
+        will not be necessary, thereby avoiding the aforementioned issue:
+
+             \f1 Visible extract \f3\'11f1\'12\'14\f1 hidden part
+
+        I have verified once again that with "standard" fonts —such as Tahoma, Arial, Verdana, or Times New Roman— the use of
+        \'11 \'12 \'13 or \'14 does not require a font change.
+
+        For now, I have only encountered this issue with the "Consolas" font, though I cannot be certain whether it might also occur
+        with other fonts. For this reason, I have decided to use simple ASCII characters instead.
+     *)
+
      for i:= 0 to Length(FoldedLinks)-1 do begin
         pI:= FoldedLinks[i].pI;
         if pI > pEnd_Last1stLevelBlock then
@@ -2347,26 +2583,35 @@ begin
            FoldedLinks[i].FirstLevel:= True;
 
            // Mark the final position of the visible extract ------------------
-           // We are not going to update the TextPlain variable after each insertion of $14. Instead we will take into account
-           // the offset when transferring the position of the start of the visible text to MarkEndVisibleExtract (with Num1stLevelBlocks)
-           // (Offset of 1 byte in PlainText, and 4 in Rtf; the latter to be reflected in FoldedLinks)
+           // We are not going to update the TextPlain variable after each insertion of characters in KNT_RTF_HIDDEN_MARK_AUX.
+           // Instead we will take into account the offset when transferring the position of the start of the visible text to
+           // MarkEndVisibleExtract (with Num1stLevelBlocks)
+           // (Offset of 10 bytes in both PlainText and Rtf; the latter to be reflected in FoldedLinks)
            // In pIplain_Last1stLevelBlock we are saving the start position of the last processed first-level folded block
            // but referring to TextPlain, not to the RTF string, therefore the position where '$11L"fold:"@+#$12' is located
-           pF:= pIplain_Last1stLevelBlock + Length(KNT_RTF_FOLDED_LINK_BLOCK_CHAR) + Num1stLevelBlocks;  // pF -> Primer carácter del extracto
 
-           // Insert character $14 -> \'14 (4 characters in RTF) KNT_RTF_HIDDEN_MARK_AUX = \'14
-           // I can't save in FoldedLinks[i] the position of this marker ($14) because the insertion is based
+           pF:= pIplain_Last1stLevelBlock + Length(KNT_RTF_FOLDED_LINK_BLOCK_CHAR) + (Num1stLevelBlocks * Length(KNT_RTF_HIDDEN_MARK_AUX));  // pF -> First character of the excerpt
+
+           // Insert of characters in KNT_RTF_HIDDEN_MARK_AUX  (10 characters) ("' =.KnOtE= '")
+           // I can't save in FoldedLinks[i] the position of this marker because the insertion is based
            // on TextPlain and not on the RTF code, which is what we save in FoldedLinks and what we need for further processing
-           MarkEndVisibleExtract(RTFAux, TextPlain, pF);
+           //--------------
+
+
+           MarkEndVisibleExtract(RTFAux, TextPlain, pF, Num1stLevelBlocks);
 
            // We need to shift the positions recorded in the following links by the length of the inserted mark,
-           // since we will base ourselves on those positions later, using at the same time the RTF with the added marks #$14
-           // This offset may need to be adjusted as the #$14 marks are processed (we'll use OffsetC )
-           // This is because depending on where it falls, the modified RTF may be increased by 4 characters ("\'14") or less.
-           // If the character is located right after a control command, the mark will be placed right after it,
-           // eliminating the space that separates the command from the subsequent text. In this example the increment is 3:
-           //    \highlight0 KeyNote NF\b0  is an evolution of Tranglos
-           //    \highlight0\'14KeyNote NF\b0  is an evolution of Tranglos
+           // since we will base ourselves on those positions later, using at the same time the RTF with the added marks
+
+           // I don’t recall implementing the following; did it turn out to be unnecessary? In any case, with the new
+           // characters in KNT_RTF_HIDDEN_MARK_AUX, it is not needed:
+           // ---
+           //  This offset may need to be adjusted as the #$14 marks are processed (we'll use OffsetC )
+           //  This is because depending on where it falls, the modified RTF may be increased by 4 characters ("\'14") or less.
+           //  If the character is located right after a control command, the mark will be placed right after it,
+           //  eliminating the space that separates the command from the subsequent text. In this example the increment is 3:
+           //     \highlight0 KeyNote NF\b0  is an evolution of Tranglos
+           //     \highlight0\'14KeyNote NF\b0  is an evolution of Tranglos
 
            inc(FoldedLinks[i].pEndBlock, Length(KNT_RTF_HIDDEN_MARK_AUX));
            pEnd_Last1stLevelBlock:= FoldedLinks[i].pEndBlock;
@@ -2384,7 +2629,7 @@ begin
      end;
 
      if pEnd_Last1stLevelBlock <> 0 then
-        RTFIn:= RTFAux.RtfText;              // Due to the displacement caused by the insertion of \'14
+        RTFIn:= RTFAux.RtfText;              // Due to the displacement caused by the insertion of characters in KNT_RTF_HIDDEN_MARK_AUX
 
   finally
      RTFAux.Free;
@@ -2392,6 +2637,9 @@ begin
 
   // From this point on we do not need to use the RichEdit control, we can work with the RTFIn string
 
+{$IF Defined(DEBUG) AND Defined(KNT_DEBUG)}
+     rtfDbg:= GetDebugRTFText(RTFin);
+{$ENDIF}
 
 
    { Replace all link markers with the corresponding LINK, taking into account:
@@ -2460,9 +2708,9 @@ begin
 *)
 
 
-        ReplaceWith:= '\protect' + ReplaceWith;
+        ReplaceWith:= '\cf0\protect' + ReplaceWith;
         RemoveReplace(pI, ReplaceWith);
-        pAux:= Pos(KNT_RTF_HIDDEN_MARK_AUX, RTFIn, pF);   // $14. Mark used to identify the end of the visible extract...
+        pAux:= Pos(KNT_RTF_HIDDEN_MARK_AUX, RTFIn, pF);   // " =.KnOtE= " Mark used to identify the end of the visible extract...
 
         inc(pF, Length(KNT_RTF_HIDDEN_MARK_R));        // pF --> pF'
         RemoveReplace_EnsureHiddenMarksNotVisible(pF, pAux, pAux - pF + Length(KNT_RTF_HIDDEN_MARK_AUX), '\v ');
@@ -2645,7 +2893,7 @@ var
             Editor.SelLength:= SL;
 
          finally
-           Editor.EndUpdate;
+           Editor.EndUpdate(false);
          end;
 
          if not IsProtected then
@@ -2738,6 +2986,9 @@ begin
    if (pBeginBlock > 0) and (pF <= 0) then begin
       pI:= pBeginBlock;
       pF:= pI;
+      if FoldedBlock and ConsiderNestedBlocks then
+         Lo:= Length(KNT_RTF_FOLDED_LINK_BLOCK_CHAR);      // $11L"FOLD:"@+ $12 --> [L"FOLD:"@+ ]
+
 
       nEnd:= 1;
       repeat
@@ -2834,6 +3085,41 @@ begin
                               KNT_RTF_BEGIN_FOLDED_PREFIX_CHAR, KNT_RTF_END_FOLDED_WITHOUT_v0_PARTIAL_CHAR,
                               KNT_RTF_FOLDED_LINK_BLOCK_CHAR, False, False);
 end;
+
+
+function PositionInNonVisibleExtractOfFoldedBlock(const TxtPlain: string; var SS: integer; Editor: TRxRichEdit; CorrectPos: boolean = false): boolean;
+var
+  pI, pF: integer;
+begin
+    Result:= false;
+
+   { Check whether the cursor (SS) is located within a folded block and outside the visible excerpt.
+     In the following example, if the cursor is positioned exactly between the left side of 'A' and
+     the left side of the first character of the end marker, it is considered to be within the visible portion.
+      ➕ ABC...[]
+
+     If the cursor is positioned immediately to the left of a folded block, the result will also be 'True'.
+     If 'CorrectPos' is set to 'True', SS will be adjusted to the nearest position within the visible excerpt.
+
+     KNT_RTF_BEGIN_FOLDED_PREFIX_CHAR = 'HYPERLINK "FOLD:"➕ '
+     KNT_RTF_END_FOLDED_WITHOUT_v0_CHAR = '...' + KNT_RTF_HIDDEN_MARK_EndLink_CHAR;   //  ...$13     }
+
+    if PositionInFoldedBlock(Editor.TextPlain, SS, Editor, pI, pF) then begin
+       if (SS < pI + Length(KNT_RTF_BEGIN_FOLDED_PREFIX_CHAR)) then begin
+          Result:= true;
+          if CorrectPos then
+             SS:= pI + Length(KNT_RTF_BEGIN_FOLDED_PREFIX_CHAR);
+       end
+       else
+       if (SS > pF - Length(KNT_RTF_END_FOLDED_WITHOUT_v0_CHAR)) then begin
+          Result:= true;
+          if CorrectPos then
+             SS:= pF - Length(KNT_RTF_END_FOLDED_WITHOUT_v0_CHAR);
+       end;
+    end;
+
+end;
+
 
 
 function IsATag(const Word: string): boolean;
@@ -3077,8 +3363,19 @@ begin
 
       if not SelectedFoldedBlockBetweenMarkersOnExpand then begin             // If it is selected, we have already checked it before
          // Do not allow folding inside a folded block or partially selected
+         var ProtectedPrevChar: boolean;
          SelLength:= 0;
-         if SelAttributes.Protected then exit;
+         ProtectedPrevChar:= false;
+
+         if SS > 0 then begin
+            SelStart:= SS - 1;
+            if SelAttributes.Protected then
+               ProtectedPrevChar:= True;
+         end;
+         if ProtectedPrevChar then begin
+            SelStart:= SS;
+            if SelAttributes.Protected then exit;
+         end;
          SelStart:= SS + SL;
          if SelAttributes.Protected then exit;
       end;
@@ -3206,23 +3503,45 @@ end;
  To avoid that problem now, before obtaining the RTF to be processed for previewing or displaying,
  a blank character is inserted in front of the block, to which default colours are set. This ensures that the initial colours
  are correctly specified in the selection. After that, this auxiliary character is removed.
+
+ FOLD*2:
+  Prevent a marker (Ctrl+F6) inserted immediately before a folded block (just to the left of the ➕ character) from
+  corrupting the block when its content is displayed.
+  An action previously introduced to correctly handle content coloring in certain cases
+  (commit ef1adb60 from 2012-02-26, "Fixed: Adjustments to the treatment of folded blocks.") inadvertently
+  causes the special hyperlink—which serves as the start of the folded block—to be deleted in this scenario. Consequently,
+  the block's content becomes inaccessible (*).
+  This issue occurs because the aforementioned action attempts to insert a space immediately before the block's starting
+  hyperlink. However, since the (hidden) marker is attached to this hyperlink, the cursor is positioned before the marker;
+  as a result, when the space is subsequently deleted, the hyperlink is also removed. In some instances, however, the process
+  that manages the modification or deletion of protected text (TKntRichEdit.RxRTFProtectChangeEx) determines that the
+  selected text cannot be deleted. This prevents the corruption, though an extra, auxiliary space remains inserted before the block.
+
+  (*): The content is not actually deleted; rather, it becomes hidden and inaccessible, situated between the visible excerpt
+       and the final of the block (...[]). The block could be recovered by manually re-inserting the starting hyperlink
+       into the RTF code. You can refer to another existing block to see how this starting element should be structured.
 }
 
-function SelectTextToBeUnfolded(Editor: TRxRichEdit; pI, pF: integer): boolean;
+function SelectTextToBeUnfolded(Editor: TRxRichEdit; pI, pF: integer; var InsertedSpace: boolean): boolean;
 var
   IncHighlighted: integer;
 begin
+   InsertedSpace:= false;
+
    with Editor do begin
       if pI > 0 then begin               // See FOLD*1
          SetSelection(pI, pI, false);
-         SelText:= ' ';
-         with SelAttributes do begin
-           Style := [];
-           Color:= Editor.Font.Color;
-           BackColor := clWindow;
+         if SelStart = pI then begin       // See FOLD*2
+            InsertedSpace:= true;
+            SelText:= ' ';
+            with SelAttributes do begin
+              Style := [];
+              Color:= Editor.Font.Color;
+              BackColor := clWindow;
+            end;
+            inc(pI);
+            inc(pF);
          end;
-         inc(pI);
-         inc(pF);
       end;
 
       SetSelection(pI, pI, false);
@@ -3242,13 +3561,14 @@ var
   pI, pF, SL: integer;
   AdjustHglt: boolean;
   KeepEndCR: boolean;
+  InsertedSpace: boolean;
 begin
    with Editor do
       if PositionInFoldedBlock(TxtPlain, SS, Editor, pI, pF) then begin
-         AdjustHglt:= SelectTextToBeUnfolded(Editor, pI, pF);
+         AdjustHglt:= SelectTextToBeUnfolded(Editor, pI, pF, insertedSpace);
          SL:= SelLength;
          RTFIn:= RtfSelText;
-         if pI > 0 then begin             // See comment FOLD*1, above
+         if InsertedSpace then begin             // See comment FOLD*1, above
             SetSelection(pI, pI+1, false);
             SelText:= '';
             SelLength:= SL;
@@ -3386,6 +3706,7 @@ var
   AdjustHglt: boolean;
   KeepEndCR, InsertedAuxMark: boolean;
   TxtPlain: string;
+  InsertedSpace: boolean;
 begin
    if CheckReadOnly then exit;
    { *1:
@@ -3430,11 +3751,11 @@ begin
    if PositionInFoldedBlock(TxtPlain, Self.SelStart, Self, pI, pF) then begin
       BeginUpdate;
       try
-         AdjustHglt:= SelectTextToBeUnfolded(Self, pI, pF);
+         AdjustHglt:= SelectTextToBeUnfolded(Self, pI, pF, InsertedSpace);
          SL:= SelLength;
          RTFIn:= EnsureGetRtfSelText;
 
-         if pI > 0 then begin  // See comment FOLD*1, above
+         if InsertedSpace then begin  // See comment FOLD*1, above
             SetSelection(pI, pI+1, false);
             SelText:= '';
             SelLength:= SL;
@@ -3619,17 +3940,20 @@ var
   FE: TFloatingEditor;
   KeepEndCR: boolean;
   SL: integer;
+  ModifiedBak: boolean;
+  InsertedSpace: boolean;
 begin
    if PositionInFoldedBlock(Self.TextPlain, SS, Self, pI, pF) then begin
       BeginUpdate;
       try
+         ModifiedBak:= Self.Modified;
          SuspendUndo;
-         SelectTextToBeUnfolded(Self, pI, pF);
+         SelectTextToBeUnfolded(Self, pI, pF, InsertedSpace);
          SL:= SelLength;
          FontHeight:= Round(Abs(SelAttributes.Height) * (ZoomCurrent/100));
          RTFIn:= EnsureGetRtfSelText;
 
-         if pI > 0 then begin                // See comment FOLD*1, above
+         if InsertedSpace then begin                // See comment FOLD*1, above
            SetSelection(pI, pI+1, false);
            SelText:= '';
            SelLength:= SL;
@@ -3638,9 +3962,12 @@ begin
          PrepareRTFtoBeExpanded(RTFIn, RTFOut, Self, KeepEndCR, False);
          FKeepEndCR:= KeepEndCR;
          SelStart:= pI;
+
+         Modified:= ModifiedBak;      // Necessary because SelectTextToBeUnfolded will modify the editor (See comment FOLD*1)
+
       finally
          ResumeUndo;
-         EndUpdate;
+         EndUpdate(false);
       end;
 
       CursorPos:= ActiveEditor.ClientToScreen(ActiveEditor.GetCharPos(pI));
@@ -3666,6 +3993,7 @@ begin
       end;
 
       FE.ShowEditor(CursorPos.X, CursorPos.Y, FontHeight);
+      AvoidChangeFocusAndCaret:= True;
    end;
 end;
 
@@ -3676,6 +4004,7 @@ begin
      if not FloatingEditorCannotBeSaved then begin
         TFloatingEditor(FloatingEditor).Free;
         FloatingEditor:= nil;
+        AvoidChangeFocusAndCaret:= False;
      end;
   end;
 end;
@@ -3687,6 +4016,7 @@ var
   pI, pF: integer;
   RTFIn, RTFOut: AnsiString;
   FormParent: TForm;
+  ScrollPos: TPoint;
 
 begin
   FloatingEditorCannotBeSaved:= False;
@@ -3708,6 +4038,7 @@ begin
         RTFIn:= FE.Editor.RtfText;
         BeginUpdate;
         try
+           ScrollPos:= GetScrollPosInEditor;
            SetSelection(pI, pF+1, false);
 
            if PrepareRTFtoBeFolded(RTFIn, RTFOut, Self, FKeepEndCR, False) then
@@ -3715,6 +4046,7 @@ begin
 
            SelStart:= pI;
            SelLength:= 0;
+           SetScrollPosInEditor(ScrollPos);
         finally
            EndUpdate;
         end;
@@ -4141,7 +4473,9 @@ begin
   if not (IntroducingTagsState in [itDisabled, itNoTags]) then
      TagMng.CheckEndTagIntroduction(true);    // True -> Add ' ' to process tags added to the end of the note
 
-  cTagSelector.CloseTagSelector(true);
+  if cTagSelector <> nil then
+     cTagSelector.CloseTagSelector(true);
+
   if FloatingEditor = nil then            // Don't call with floating editors
      CommitAddedTags;
   inherited;
@@ -4159,6 +4493,13 @@ var
   ch: char;
 
 begin
+  if (Key = VK_RETURN) and (shift = []) and FMultiEntries and (FNNodeObj <> nil) and
+       (TKntFolder(FolderObj).NoteAdvOptions.EnableAdvEditionInSingleEntryNotes or (TNoteNode(fNNodeObj).Note.NumEntries > 1) ) then begin
+       key:= 0;
+       FIgnoreNextKeyPress:= true;
+       ActiveFolder.NoteUI.IntroInEditorOfEntriesUI(ActiveEditor, False);
+       exit;
+  end;
 
   if ( not ( key in [16..18] )) then begin  // skip bare modifier keys
     App.Kbd.LastRTFKey.Key:= Key;
@@ -4285,7 +4626,7 @@ begin
                 if NextIndent > 0 then begin
                   // insert a linebreak followed by the substring of blanks and tabs
                   // If we are inside a hyperlink, do nothing here. It's risky and unuseful
-                  GetLinkAtCursor(URLStr, TxtSel, L, R, false);
+                  GetLinkAtCursor(Self, URLStr, TxtSel, L, R, false);
                   if URLStr = '' then begin
                      key := 0;
                      TxtSel:= #13 + Copy(LineStr, 1, NextIndent);
@@ -4322,6 +4663,18 @@ begin
         GetCursorPos( ptCursor );
         if assigned(PopupMenu) then
            PopupMenu.Popup(ptCursor.X, ptCursor.Y);
+      end;
+    end;
+  end
+  else
+  if ( shift = [ssCtrl] ) then begin
+    case key of
+      VK_SPACE : begin
+         key := 0;
+         FIgnoreNextKeyPress:= true;
+         if (fNNodeObj <> nil) and TKntNoteEntriesUI(fNEntriesUIObj).NoteUI.MultipleVisibleEditors then
+            TKntNoteEntriesUI(fNEntriesUIObj).NoteUI.ToggleMaximizeSelectedPanel;
+         exit;
       end;
     end;
   end;
@@ -4380,7 +4733,8 @@ var
      // We are calling ProccessKeyHash having already inserted the # character, so SelStart already has the value
      // that we have been saving in CaretPosTag
      CaretPosTag:= SelStart;
-     if (CaretPosTag = 1) or (GetTextRange(CaretPosTag-2, CaretPosTag-1)[1] <> '#') then begin
+     str:= GetTextRange(CaretPosTag-2, CaretPosTag-1);
+     if (CaretPosTag = 1) or (str = '') or (str[1] <> '#') then begin
         IgnoreTagSubstr:= '';
         IgnoreSelectorForTagSubsr:= '';
         cTagSelector.EditorCtrlUI:= Self;
@@ -4414,10 +4768,23 @@ var
 
 
 begin
+  if FIgnoreNextKeyPress then begin
+     FIgnoreNextKeyPress:= false;
+     Key:= #0;
+     exit;
+  end;
+
   if ( App.Kbd.RxRTFKeyProcessed or ((Key = #9) and (GetKeyState(VK_CONTROL) < 0)) ) then begin
     Key := #0;
     App.Kbd.RxRTFKeyProcessed := false;
     exit;
+  end;
+
+  if fMultiEntries and ReadOnly and (key = #32) then begin
+     if (fNEntriesUIObj <> nil) then begin
+        TKntNoteEntriesUI(FNEntriesUIObj).ToggleOnlyHeader_WholeContent;
+        exit;
+     end;
   end;
 
   if CheckReadOnly then begin
@@ -4649,6 +5016,9 @@ var
 begin
   if FUpdating > 0 then exit;
   if FIgnoreSelectionChange then exit;
+
+  FNavigatePanelsEnabled:= True;
+
   if (IntroducingTagsState <> itDisabled) then
      if (IntroducingTagsState <> itNoTags) and (cTagSelector.EditorCtrlUI = Self) then begin
         if (Self.SelLength > 0) then
@@ -4659,6 +5029,9 @@ begin
      else
      if IgnoreSelectorForTagSubsr = ' ' then
         IgnoreSelectorForTagSubsr := '';
+
+  if fMultiEntries and (FNEntriesUIObj <> nil) then
+     TKntNoteEntriesUI(FNEntriesUIObj).EditorChangedSelectionInMultiEntries;
 
   if FLinkHover.cpMin <> -1 then begin
      App.ShowInfoInStatusBar('');
@@ -4753,7 +5126,7 @@ begin
       var URLText, TxtSel: string;
       var chrg: TCharRange;
       var L, R: integer;
-      GetLinkAtCursor(URLText, TxtSel, L, R, false);
+      GetLinkAtCursor(Self, URLText, TxtSel, L, R, false);
       ImgID:= GetImageIDinPlaintext(URLText);
   end;
 
@@ -4766,8 +5139,11 @@ begin
   if FUpdating > 0 then exit;
 
   if FUpdating = 0 then begin
-    if Modified and not IgnoringEditorChanges then
+    if Modified and not IgnoringEditorChanges then begin
+       if assigned(FEditorChanged) then
+          OnEditorChanged(Self);
        App.ChangeInEditor(Self);
+    end;
   end;
 
   inherited;
@@ -4776,7 +5152,7 @@ end; // Change
 
 procedure TKntRichEdit.ChangedSelection;
 begin
-    if assigned(OnChangedSelection) then
+    if assigned(FChangedSelection) then
        OnChangedSelection(Self);
 end;
 
@@ -4859,7 +5235,7 @@ begin
 
       else if SL > 1 then begin
          if Length(txt) < SL then begin
-           ImgIDs:= ImageMng.GetImagesIDInstancesFromTextPlain(SelText);
+           ImgIDs:= ImageMng.GetImagesIDInstancesFromTextPlain(SelText, True);
            if ImgIDs <> nil then
               ImgID:= ImgIDs[0];
          end
@@ -4889,6 +5265,10 @@ begin
       if nSL < SL then
          SelLength:= nSL;
    end;
+
+
+   if fMultiEntries and (FNEntriesUIObj <> nil) then
+     TKntNoteEntriesUI(FNEntriesUIObj).EditorDblClickInMultiEntries(CtrlDown, AltDown);
 
    inherited;
 end;
@@ -6025,7 +6405,7 @@ begin
          SelAttributes.GetAttributes(Format);
       finally
         SelLength:= SelLengthBak;
-        EndUpdate;
+        EndUpdate(false);
       end;
    end;
 
@@ -6114,104 +6494,112 @@ begin
 end;
 
 
+function TKntRichEdit.IsVerticalScrollBarVisible: boolean;
+begin
+   Result := (GetWindowLong(Self.Handle, GWL_STYLE) and WS_VSCROLL) <> 0;
+end;
+
 //--------------------------------------------------------------------------
 
-procedure TKntRichEdit.GetLinkAtCursor(var URL: string; var TextURL: string;
-                                       var LeftE: integer; var RightE: integer;
-                                       SelectURL: boolean= true);
+function GetLinkAtCursor(Editor: TRxRichEdit; var URL: string; var TextURL: string;
+                          var LeftE, RightE: integer; SelectURL: boolean= true): boolean;
 var
-    link: TRxLinkStyle;    // lsNone: link style not set  lsLink: link style set    lsMixed: mixed                             
+    link: TRxLinkStyle;    // lsNone: link style not set  lsLink: link style set    lsMixed: mixed
     TextLen: integer;
-    Left, Right: integer;
+    L, R: integer;
     SelS, SelL: integer;
 begin
+  with Editor do begin
+      BeginUpdate;
+      try
+        Result:= False;
+        URL:= '';
+        TextURL:= '';
 
-  BeginUpdate;
-  try
+        SelS:= SelStart;
+        SelL:= SelLength;
+        L:= SelS;
+        R:= SelL + L;
 
-    URL:= '';
-    TextURL:= '';
-    SelS:= SelStart;
-    SelL:= SelLength;
-    Left:= SelS;
-    Right:= SelL + Left;
-
-    SetSelection(Left, Left+1, false);
-    link:= SelAttributes.LinkStyle;
-    if link = lsLink then begin
-       SetSelection(Left-1, Left, false);
-       link:= SelAttributes.LinkStyle;
-    end;
-
-    if (link <> lsLink) then begin
-        SetSelection(Left, Right, false);
-        LeftE:= Left;
-        RightE:= Left;
-    end
-    else begin
-        TextLen:= TextLength;
-
-        // Buscamos el extremo izquierdo
-
-        { Character "H" of HYPERLINK ".... cannot be selected in versions >= 5. Also in that versiones, when trying to selection
-          one hidden character selection of that hyperlink, the whole link is selected }
-        link:= lsLink;
-        while (Left >0) and (link=lsLink) and (SelLength=1) do begin
-              Left:= Left - 1;
-              SetSelection(Left-1, Left, false);
-              link:= SelAttributes.LinkStyle;
+        SetSelection(L, L+1, false);
+        link:= SelAttributes.LinkStyle;
+        if link = lsLink then begin
+           SetSelection(L-1, L, false);
+           link:= SelAttributes.LinkStyle;
         end;
 
-        if (SelLength > 1) then begin
-           Left:= SelStart;
-           Right:= Left + SelLength;
-           LeftE:= Left;
-           RightE:= Right;
+        if (link = lsNone) then begin    // The attempt to select links corresponding to images often leads to selecting the entire link at this point along with the hidden tag that precedes it, establishing link = lsMixed
+            SetSelection(L, R, false);
+            LeftE:= L;
+            RightE:= L;
         end
         else begin
-           LeftE:= Left;
-           // Ampliamos la selección incluyendo el/los caracteres '<' que pueda haber
-           while (LeftE >0) and (SelText='<') do begin
-                 LeftE:= LeftE - 1;
-                 SetSelection(LeftE-1, LeftE, false);
-           end;
+            TextLen:= TextLength;
+
+            // Buscamos el extremo izquierdo
+
+            { Character "H" of HYPERLINK ".... cannot be selected in versions >= 5. Also in that versiones, when trying to selection
+              one hidden character selection of that hyperlink, the whole link is selected }
+            link:= lsLink;
+            while (L >0) and (link=lsLink) and (SelLength=1) do begin
+                  L:= L - 1;
+                  SetSelection(L-1, L, false);
+                  link:= SelAttributes.LinkStyle;
+            end;
+
+            if (SelLength > 1) then begin
+               L:= SelStart;
+               R:= L + SelLength;
+               LeftE:= L;
+               RightE:= R;
+            end
+            else begin
+               LeftE:= L;
+               // Ampliamos la selección incluyendo el/los caracteres '<' que pueda haber
+               while (LeftE >0) and (SelText='<') do begin
+                     LeftE:= LeftE - 1;
+                     SetSelection(LeftE-1, LeftE, false);
+               end;
 
 
-           // Buscamos el extremo derecho
-           link:= lsLink;
-           while (Right < TextLen) and (link=lsLink) do begin
-                 Right:= Right + 1;
-                 SetSelection(Right, Right+1, false);
-                 link:= SelAttributes.LinkStyle;
-           end;
+               // Buscamos el extremo derecho
+               link:= lsLink;
+               while (R < TextLen) and (link=lsLink) do begin
+                     R:= R + 1;
+                     SetSelection(R, R+1, false);
+                     link:= SelAttributes.LinkStyle;
+               end;
 
-           RightE:= Right;
-           // Ampliamos la selección incluyendo el/los caracteres '>' que pueda haber
-           while (Right < TextLen) and (SelText='>') do begin
-                 RightE:= RightE + 1;
-                 SetSelection(RightE, RightE+1, false);
-           end;
+               RightE:= R;
+               // Ampliamos la selección incluyendo el/los caracteres '>' que pueda haber
+               while (R < TextLen) and (SelText='>') do begin
+                     RightE:= RightE + 1;
+                     SetSelection(RightE, RightE+1, false);
+               end;
+            end;
+
+            URL:= GetTextRange(L, R);
+            if pos('HYPERLINK "', URL)= 1 then begin
+               // If it is an hyperlink with text associated then the string will be: URL"TextURL, where only TextURL is visible
+               SetSelection(L, R, false);
+               TextURL:= SelVisibleText;
+               URL:= Copy(URL, 12, Length(URL) - Length(TextURL)- 12);
+            end
+            else
+              if SelectURL then
+                  SetSelection(LeftE, RightE, false);
+
+            if not SelectURL then
+               SetSelection(SelS, SelS + SelL, false);
+
+            Result:= true;
         end;
 
-        URL:= GetTextRange(Left, Right);
-        if pos('HYPERLINK "', URL)= 1 then begin
-           // If it is an hyperlink with text associated then the string will be: URL"TextURL, where only TextURL is visible
-           SetSelection(Left, Right, false);
-           TextURL:= SelVisibleText;
-           URL:= Copy(URL, 12, Length(URL) - Length(TextURL)- 12);
-        end
-        else
-          if SelectURL then
-              SetSelection(LeftE, RightE, false);
-
-        if not SelectURL then
-           SetSelection(SelS, SelS + SelL, false);
-
-    end;
-
-  finally
-     EndUpdate;
+      finally
+         EndUpdate(SelectURL);
+      end;
   end;
+
 end;
 
 

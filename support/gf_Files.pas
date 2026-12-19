@@ -88,7 +88,8 @@ function GetFileSize( const fn : string ) : longint;
 function GetFileDateStamp( const fn : string ) : TDateTime;
 function FilesAreOfSameType( const aList : TStringList ) : boolean;
 procedure GetFileState( const FN : string; var FileState : TFileState );
-function MoveFileExW_n (SourceFN: string; DestFN: string; Retries: Integer): Boolean;
+function MoveFileExW_n (SourceFN: string; DestFN: string; Retries: Integer; UseMoveFileEx: Boolean = True): Boolean;
+function CopyFile_n (SourceFN: string; DestFN: string; Retries: Integer): Boolean;
 
 function GetFilesInFolder( const folder, mask : string;
                            const LowCase, AddDirName : boolean;
@@ -741,16 +742,14 @@ end;
 
 
 
-function MoveFileExW_n (SourceFN: string; DestFN: string; Retries: Integer): Boolean;
+function MoveFileExW_n (SourceFN: string; DestFN: string; Retries: Integer; UseMoveFileEx: Boolean = True): Boolean;
 var
    Ok: Boolean;
    n: Integer;
    Str: string;
-   UseMoveFileEx: Boolean;
 begin
    n:= 0;
    Ok:= False;
-   UseMoveFileEx:= True;
    if not _OSIsWindowsNT then
       UseMoveFileEx:= False;
 
@@ -777,6 +776,21 @@ begin
    Result:= Ok;
 end;
 
+
+function CopyFile_n (SourceFN: string; DestFN: string; Retries: Integer): Boolean;
+var
+   n: Integer;
+begin
+   n:= 0;
+   Result:= False;
+   repeat
+      n:= n + 1;
+      if CopyFile(PChar(SourceFN), PChar(DestFN), false) then
+         Result:= True
+      else
+         sleep(200);
+   until Result or (n >= Retries);
+end;
 
 
 function TMemIniFileHelper.ReadString (const Section, Ident, Default : string) : string;

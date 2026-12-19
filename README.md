@@ -127,7 +127,7 @@ Since the release of version 1.8.1 KeyNote NF is signed using GPG with the follo
     Key ID: 0xFDBC8364
     Key fingerprint: EB6F 9FED 0F62 7568 201C 2117 909F E709 FDBC 8364
     Created: 2023-12-11
-    Expires: 2026-12-11
+    Expires: 2029-12-19
 	
     https://github.com/dpradov/keynote-nf/blob/master/KeyNoteNF_0xFDBC8364_public.asc
 

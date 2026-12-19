@@ -7,7 +7,7 @@ Translator=
 RTL=0
 
 [Japanese]
-Comment=v2.1.5.01
+Comment=v3.0.0.1
 Name=Japanese
 LangFile=Keynote.japanese.lng
 TipFile=Keynote.japanese.tip
@@ -15,7 +15,7 @@ Translator=coolvitto
 RTL=0
 
 [Chinese Simplified]
-Comment=v2.1.5.01
+Comment=v2.1.5.1
 Name=Chinese  Simplified
 LangFile=Keynote.chinese-simplified.lng
 TipFile=Keynote.chinese-simplified.tip
@@ -23,15 +23,15 @@ Translator=xbeta (http://xbeta.info)
 RTL=0
 
 [Russian]
-Comment=Русский перевод интерфейса для версии 2.1.5.01
+Comment=Русский перевод интерфейса для версии 2.1.5.1
 Name=Русский
 LangFile=Keynote.russian.lng
-TipFile=Keynote.english.tip
+TipFile=Keynote.russian.tip
 Translator=https://forum.ru-board.com/topic.cgi?forum=5&topic=2649
 RTL=0
 
 [Spanish]
-Comment=v2.1.6.01
+Comment=v3.0.0.1
 Name=Spanish (Español-Castellano)
 LangFile=Keynote.spanish.lng
 TipFile=Keynote.spanish.tip
@@ -39,11 +39,27 @@ Translator=dprado.keynote@gmail.com
 RTL=0
 
 [German]
-Comment=2.1.5
+Comment=2.1.6.1
 Name=German
 LangFile=Keynote.german.lng
 TipFile=Keynote.german.tip
 Translator=vapurcu
+RTL=0
+
+[Czech]
+Comment=Čeština pro KeyNote NF 3.0.0.1
+Name=Čeština
+LangFile=Keynote.czech.lng
+TipFile=Keynote.czech.tip
+Translator=Rival (rival@upramene.cz)
+RTL=0
+
+[Slovak]
+Comment=Slovenčina pre KeyNote NF 3.0.0.1
+Name=Slovenčina
+LangFile=Keynote.slovak.lng
+TipFile=Keynote.slovak.tip
+Translator=Rival (rival@upramene.cz)
 RTL=0
 
 
