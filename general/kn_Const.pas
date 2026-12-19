@@ -36,7 +36,7 @@ const
   Program_Name     = 'KeyNote NF';
   Program_Version  = '3.0.0 .01';
   Program_Version_Number  = '3.0.0.1';
-  Program_Version_Date    = 'XX/12/2026';
+  Program_Version_Date    = '19/12/2026';
   Program_License  = 'Free software, Open Source (Mozilla Public License 2.0)';
 
   Program_URL            = 'https://github.com/dpradov/keynote-nf'; //'http://keynote.prv.pl';
@@ -117,15 +117,17 @@ const
   NFHDR_ID_OLD       = 'GFKNX'; // KeyNote token text file header ID
   NFHDR_ID_ENCRYPTED = 'GFKNE'; // encrypted KeyNote file header ID
   NFHDR_ID_COMPRESSED = 'GFKNZ'; // compressed KeyNote file header ID
-  NFILEVERSION_MAJOR = '3';     // and version numbers
-  // NFILEVERSION_MAJOR = '1';     // non-tree version ID, obsolete
-  NFILEVERSION_MINOR = '2';
+
+  // Fileformat version:
+  NFILEVERSION_MAJOR = '3';
+  NFILEVERSION_MINOR = '3';
 
  // 2.1 : Since version 1.9.3.1: Use of GID as note identifier, with a new default internal Knt Links format, based on GIDs
  // 3.0 : New major version associated to an important rework: TNote, TNoteNode, TNoteEntry, ...
  // 3.1 : Added Tags
  // 3.2 : Encrypted format uses a simplified PBKDF2 mechanism to derive keys from passwords using a configurable number of (SHA-1) iterations
  //       PBKDF2: Password-Based Key Derivation Function 2
+ // 3.3 : Use of multi-entry notes. Advanced options in folders
 
 const
   FLAGS_STRING_LENGTH  = 24; // can store up to 24 booleans

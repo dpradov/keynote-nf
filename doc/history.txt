@@ -1,9 +1,12 @@
 ## Thanks for using KeyNote NF. You can show your appreciation and support future development by donating!
 
-## Remember to make backups of .knt files. Recommended option: 'Backup at regular intervals'
+## Remember to make BACKUPS of .knt files. Recommended option: 'Backup at regular intervals'
 
+## Tip: You can find additional HELP and collaboration from other users in:
+   https://github.com/dpradov/keynote-nf/discussions  (Help, Show and Tell, ...)
+   
 
-v 3.0.0.1  (XX dec 2026)
+v 3.0.0.1  (19 dec 2026)
 --------------------------
 - - - NEW
 * It is possible to work with notes that contain multiple entries, using a more advanced interface
