@@ -230,7 +230,7 @@ begin
       end
       else begin
         WriteLn('Line number information not available in MAP file.');
-        WriteLn('(MAP file must be generated with Detailed debug info)');
+        WriteLn('(Make sure the project was compiled with Debug information enabled (Compiling) and the MAP file is Detailed)');
       end;
 
     finally

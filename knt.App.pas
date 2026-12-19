@@ -1704,8 +1704,14 @@ begin
   PopupMessage(msg, TMsgDlgType.mtError, [mbOK]);
 
  {$IFDEF KNT_DEBUG}
-  if assigned(Log) and (E <> nil) then
+  if assigned(Log) and (E <> nil) then begin
+     var LogActiveBAK: boolean:= Log.Active;
+     Log.Active:= True;
+
      Log.LogException(E, aStr);
+
+     Log.Active:= LogActiveBAK;
+  end;
  {$ENDIF}
 
 end;
@@ -1734,8 +1740,14 @@ begin
   ErrorPopup(msg);
 
  {$IFDEF KNT_DEBUG}
-  if assigned(Log) and (E <> nil) then
+  if assigned(Log) and (E <> nil) then begin
+     var LogActiveBAK: boolean:= Log.Active;
+     Log.Active:= True;
+
      Log.LogException(E, Str);
+
+     Log.Active:= LogActiveBAK;
+  end;
  {$ENDIF}
 
 end;

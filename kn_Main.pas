@@ -2819,8 +2819,14 @@ var
   msg: string;
 begin
   {$IFDEF KNT_DEBUG}
-  if assigned( Log ) then
+  if assigned( Log ) then begin
+     var LogActiveBAK: boolean:= Log.Active;
+     Log.Active:= True;
+
      Log.LogException(E, 'Unhandled exception!!');
+
+     Log.Active:= LogActiveBAK;
+  end;
   {$ENDIF}
 
   msg:= Format('%s  [Base Address: %p]', [E.Message, GetImageBaseAddress]);
