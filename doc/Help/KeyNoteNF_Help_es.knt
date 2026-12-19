@@ -14,7 +14,7 @@ N:=126
 GI=1
 ND=Bienvenido a KeyNote NF
 LM=0112262047
-SS=511
+SS=345
 %.
 %:
 {\rtf1\ansi\ansicpg1252\deff0\nouicompat{\fonttbl{\f0\fnil\fcharset0 Tahoma;}{\f1\fnil\fcharset238 Tahoma;}{\f2\fnil Tahoma;}{\f3\froman\fcharset0 Tahoma;}{\f4\fnil\fcharset2 Symbol;}}
@@ -16712,7 +16712,7 @@ LM=0912261902
 \cf1\b\fs36 Opciones: Confirmaciones\par
 \cf0\b0\fs26\par
 
-\pard\li360\v\'11I240\'12{\ul\v0{\field{\*\fldinst{HYPERLINK "img:240,337,347"}}{\fldrslt{240_Clipb_19oct.png}}}}\v0\f0\fs26\par
+\pard\li360\v\'11I254\'12{\ul\v0{\field{\*\fldinst{HYPERLINK "img:254,337,347"}}{\fldrslt{240_Clipb_19oct.png}}}}\v0\f0\fs26\par
 
 \pard\par
 
@@ -17891,7 +17891,6 @@ U+20E3 (\\u8419?)\tab Tecla combinada envolvente\tab\ldblquote Recuadro de tecla
 \pard\li100\sb60\lang3082 Cuando se establece en 1, el men\'fa contextual del editor ocultar\'e1 los siguientes elementos:\par
 
 \pard\li460\sb80 Undo\par
-
 \pard\li460 Repeat\par
 Delete\par
 Lookup in WordWeb\par
