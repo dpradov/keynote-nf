@@ -3,7 +3,7 @@
 <p align="center">
 <img width="650" src="https://github.com/dpradov/keynote-nf/blob/master/doc/Images/Img1.png">
 <br/>
-<sup><a href = "https://raw.githubusercontent.com/dpradov/keynote-nf/master/doc/Help/KeyNoteNF%20Help.pdf">KeyNoteNF Help.pdf</a></sup>	
+<sup><a href = "https://raw.githubusercontent.com/dpradov/keynote-nf/master/doc/Help/KeyNoteNF%20Help.pdf">KeyNoteNF Help.pdf (English)</a>  --   <a href = "https://raw.githubusercontent.com/dpradov/keynote-nf/master/doc/Help/KeyNoteNF%20Help_es.pdf">(Spanish)</a></sup>	
 <p/>
 
 
@@ -58,8 +58,11 @@ This project is an evolution of Tranglos Keynote (of Marek Jedlinski), with new 
    Tags can be applied to notes and within the text itself, allowing paragraphs or text fragments to be metadata-tagged. This can be used from note filtering, searching or even exporting .
    
  * *Folding and unfolding* <br>
-    it is possible to fold text, hiding its content except for a small fragment used as a visible excerpt. Nesting of folded blocks is possible, and these can contain images, links, etc
+    It is possible to fold text, hiding its content except for a small fragment used as a visible excerpt. Nesting of folded blocks is possible, and these can contain images, links, etc
 
+* *Multiple entries per note* <br>
+   It is possible to work with notes that contain multiple entries, using a more advanced interface 
+  
  * *Better treatment of tables*  
  
  * *Improved Export* 
