@@ -1,13 +1,18 @@
-<p align="right"><sup>Thanks for using KeyNote NF. You can show your appreciation and support future development by <a href="https://github.com/dpradov/keynote-nf#donations">donating!</a></sup></p>
+<p align="right"><sup>Thanks for using KeyNote NF. You can show your appreciation and support future development by <a href="#donations">donating!</a></sup>
+<br/>	
+<sup>Latest version: <b>KeyNote NF 3.0.0</b> <a href = "#whats-new-in-keynote-nf-30">What's new</a></sup>
+</p>
+
 
 <p align="center">
-<sup>Latest version: <b>KeyNote NF 3.0.0</b> <a href = "https://github.com/dpradov/keynote-nf#whats-new-in-keynote-nf-30">What's new</a></sup>
-<br/>
-<img width="650" src="https://github.com/dpradov/keynote-nf/blob/master/doc/Images/Img1.png">
+<img width="650" src="doc/Images/Img1.png">
 <br/>
 <sup>Documentation / Help PDF (v3.0):&emsp;<a href = "https://raw.githubusercontent.com/dpradov/keynote-nf/master/doc/Help/KeyNoteNF%20Help.pdf">English</a>&ensp; / &ensp;<a href = "https://raw.githubusercontent.com/dpradov/keynote-nf/master/doc/Help/KeyNoteNF%20Help_es.pdf">Español</a></sup>	
 <p/>
-
+	
+<p align="right">
+<sup><a href="doc/Images/#image-gallery---keynote-nf-30">Explore the KeyNote NF 3.0 image gallery</a></sup>
+</p>
 
 
 ## KeyNote NF
