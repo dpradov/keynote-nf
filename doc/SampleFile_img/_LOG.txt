@@ -1,0 +1,5 @@
+PD= IDImg|Path|Name|Format(GIF,PNG,JPG,BMP,TIF,WMF,EMF)|Width|Height|crc32|OriginalPath|Owned|RefCount|Caption|MustBeSavedExt|Encrypted
+
+20/dic./2026 11:58 - Added:   PD=1||1_Image_20dic.png|1|400|400|1789767531||1|1|Retrato del artista|0|0
+20/dic./2026 12:30 - Added:   PD=2||2_Image_20dic.png|1|74|35|574100910||1|2||0|0
+20/dic./2026 12:30 - Added:   PD=3||3_Image_20dic.jpg|2|120|171|593583360||1|2||0|0
