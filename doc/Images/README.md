@@ -1,6 +1,6 @@
 # Image Gallery - KeyNote NF 3.0
 
-[Return to the main repository](../../README.md)
+[Return to the main repository](https://github.com/dpradov/keynote-nf#keynote-nf)
 
 
 ### 1. Main View
