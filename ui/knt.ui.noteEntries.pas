@@ -383,7 +383,16 @@ begin
    FPanelInitialized:= false;
    FTagsToUseOnNewEntry:= nil;
 
-   UpdateEditor (FEditor, FKntFolder, true); // do this BEFORE placing RTF text in editor
+   { *1
+   The call to UpdateEditor must be made only after the `Parent` property has been set for both the TKntNoteEntriesUI object
+   and the TKntNoteUI object. Note that any default values ​​established prior to these assignments are reset immediately after
+   the Parent property is assigned.
+   This can be verified by observing the value of FEditor.DefAttributes.Name both before and after these assignments.
+   For this reason, we perform the call from within CreateVCLControlsForFolder —specifically, after the TKntNoteUI object has
+   been created and its Parent property assigned, and after the Parent property for TKntNoteEntriesUI (via TKntNoteUI.GetNEntriesUI)
+   has been set.
+   }
+   //UpdateEditor (FEditor, FKntFolder, true); // do this BEFORE placing RTF text in editor
 
    App.EditorAvailable(FEditor);
 end;
@@ -2414,6 +2423,8 @@ begin
 
        end;
 
+       if (FiEntry >= 0) then
+          FNEntry:= FEntriesShown[FiEntry].NEntry;
 
        if (Mode = meSingleEntry) and (FNEntry <> nil) and (FNEntry.Stream.Size = 0) then     // Ensures that new nodes are correctly updated based on default properties (font color, size, ...)
           UpdateEditor (Editor, FKntFolder, false);

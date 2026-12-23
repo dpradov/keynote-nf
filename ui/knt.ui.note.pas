@@ -1086,6 +1086,9 @@ begin
       FNEntriesUI[Panel]:= TKntNoteEntriesUI.Create(pnl, Self );
       SetUpEditor(FNEntriesUI[Panel].Editor, Folder.ZoomGoal);
       FNEntriesUI[Panel].Parent:= pnl;
+      // We call UpdateEditor after having set the Parent property of the assigned TKntNoteEntriesUI object
+      // as indicated in comment *1 in TKntNoteEntriesUI.Create
+      UpdateEditor (FNEntriesUI[Panel].Editor, FKntFolder, true); // do this BEFORE placing RTF text in editor
    end;
 
    Result:= FNEntriesUI[Panel];
