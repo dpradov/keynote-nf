@@ -45,7 +45,7 @@ object KntNoteEntriesUI: TKntNoteEntriesUI
     Height = 22
     TabStop = False
     Alignment = taCenter
-    Anchors = [akRight, akBottom]
+    Anchors = [akRight]
     Ctl3D = False
     ParentCtl3D = False
     ParentShowHint = False
@@ -62,7 +62,7 @@ object KntNoteEntriesUI: TKntNoteEntriesUI
     Height = 22
     TabStop = False
     Alignment = taCenter
-    Anchors = [akLeft, akRight, akBottom]
+    Anchors = [akLeft, akRight]
     Ctl3D = False
     ParentCtl3D = False
     ParentShowHint = False
@@ -80,7 +80,7 @@ object KntNoteEntriesUI: TKntNoteEntriesUI
     Height = 22
     HelpContext = 122
     TabStop = False
-    Anchors = [akLeft, akBottom]
+    Anchors = [akLeft]
     Ctl3D = False
     ParentCtl3D = False
     ParentShowHint = False
@@ -94,7 +94,7 @@ object KntNoteEntriesUI: TKntNoteEntriesUI
     Top = 458
     Width = 82
     Height = 23
-    Anchors = [akRight, akBottom]
+    Anchors = [akRight]
     BevelOuter = bvNone
     BorderStyle = bsSingle
     Ctl3D = False

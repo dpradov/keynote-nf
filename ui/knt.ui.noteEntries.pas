@@ -653,22 +653,36 @@ begin
       pnlButtons.Left:= X;
       txtCreationDate.Left:= X - SEP_CREATION_DATE_FROM_PNLBUTTONS;
    end;
-   if pnlButtons.Top <> txtTags.Top -1 then
-      SetTopInControlsOfInfoPanel;
+
+   SetTopInControlsOfInfoPanel;
 end;
 
 
 procedure TKntNoteEntriesUI.ShowControlsPanelIdentif(Show: boolean);
 var
-  W, SW, X: integer;
+  W, SW, X, T: integer;
+  ShowInPanel, HeightFull: boolean;
 begin
-   txtName.Visible:= Show and ((PanelConfig = nil) or PanelConfig.ShowEditorInfoPanel);
-   txtCreationDate.Visible:= Show and ((PanelConfig = nil) or PanelConfig.ShowEditorInfoPanel); // or (Mode = meSingleEntry));
+   ShowInPanel:= Show and ((PanelConfig = nil) or PanelConfig.ShowEditorInfoPanel);
+
+   txtName.Visible:= ShowInPanel;
+   txtCreationDate.Visible:= ShowInPanel;
    txtTags.Visible:= Show;
    pnlButtons.Visible:= Show;
    CheckPnlButtonsLocation;
 
-  if not txtName.Visible then
+
+  if KeyOptions.EditorInfoPanelTop then begin
+     T:= 0;
+     if not ActiveFolder.EditorInfoPanelHidden and ShowInPanel then
+        T:= txtCreationDate.Height + 2;
+     pnlEntries.Top:= T;
+     HeightFull:= ActiveFolder.EditorInfoPanelHidden or ((PanelConfig <> nil) and not PanelConfig.ShowEditorInfoPanel);
+  end
+  else
+     HeightFull:= not ShowInPanel;
+
+  if HeightFull then
      pnlEntries.Height:= Self.Height
   else
      pnlEntries.Height:= Self.Height - txtTags.Height -2; //txtTags.Top -2;
@@ -735,19 +749,23 @@ end;
 procedure TKntNoteEntriesUI.SetTopInControlsOfInfoPanel;
 var
   T, T2: integer;
+  HInc: integer;
 begin
-     if KeyOptions.EditorInfoPanelTop then begin
+   if KeyOptions.EditorInfoPanelTop and
+      ( not Folder.EditorInfoPanelHidden and ((PanelConfig <> nil) and PanelConfig.ShowEditorInfoPanel)) then begin
       T:= 0;
       T2:= txtCreationDate.Height + 2;
+      HInc:= 0;
    end
    else begin
       T:= Self.Height - txtCreationDate.Height;
       T2:= 0;
+      HInc:= -1;
    end;
    txtName.Top:= T;
    txtCreationDate.Top:= T;
    txtTags.Top:= T;
-   pnlButtons.Top:= T-1;
+   pnlButtons.Top:= T + HInc;
    pnlEntries.Top:= T2;
 end;
 
