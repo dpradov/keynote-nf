@@ -625,6 +625,7 @@ begin
       cTagSelector.CloseTagSelector(false);
       SetForegroundWindow(hWND);
    end;
+   TagMng.CancelTxtTagIntrod;
 
    if OnlyWithFloatingEditor and ((ActiveFolder = nil) or (ActiveFolder.Editor.FloatingEditor = nil)) then exit;
 
