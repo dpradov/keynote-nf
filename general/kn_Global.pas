@@ -859,13 +859,9 @@ begin
       Tags_FN := ExeFilePath + 'Tags.txt';
 
     {$IFDEF KNT_DEBUG}
-      // This is always located in .exe directory
-      LOG_FN := normalFN( changefileext( Application.ExeName, ext_LOG ));
-
       Log := TGFLog.Create( Form_Main );
       Log.MaxLines := MAX_LOG_LINES;
       Log.DateStamp:= false;
-      Log.FileName := LOG_FN;
     {$ENDIF}
 
       // opt_xxx will have been initialized in App.Create
@@ -890,6 +886,19 @@ begin
       // (alternate INI file may have been given on command line)
 
       Path:= ExtractFilePath(INI_FN);
+
+    {$IFDEF KNT_DEBUG}
+      { By default, it will be located in the Profiles\Default folder. If that folder does not exist, it will be placed in the
+        same folder as the .exe file. If an .INI file is passed as a parameter, it will be located wherever that file is found
+        (typically in a specific folder within Profiles).
+        As long as the .log file is located within the Profiles folder, no special access permissions are required, since the
+        application already has the ability to create or modify files in that folder—unlike in the folder where keynote.exe is located.
+        (If an exception were to occur in any of the Initialize... methods above, or in ReadCmdLine —which would be highly unusual—
+        the error would be logged to a .log file in the same folder as the .exe.)
+        }
+      LOG_FN := changefileext( INI_FN, ext_LOG );
+      Log.FileName:= LOG_FN;
+    {$ENDIF}
 
       if ( MRU_FN = '' ) then
         MRU_FN := changefileext( INI_FN, ext_MRU );
