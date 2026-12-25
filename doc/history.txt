@@ -6,6 +6,15 @@
    https://github.com/dpradov/keynote-nf/discussions  (Help, Show and Tell, ...)
    
 
+v 3.0.1.1  (25 dec 2026)
+--------------------------
+* Fixed: The position of the editor information panel is incorrect when EditorInfoPanelTop=0 [#1042]
+* Fixed: The editor's default values are ignored (settings revert to Tahoma 10) [#1039]
+* Fixed: Potential exception when opening a modal window while focus is on the tags field (#)
+* Fixed: Keynote NF can't detect the WordWeb [#1016]
+* Changed location of keynote.log (when -debug is used), to avoid the need to grant modification permissions
+
+
 v 3.0.0.1  (19 dec 2026)
 --------------------------
 - - - NEW

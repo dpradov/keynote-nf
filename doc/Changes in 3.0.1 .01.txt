@@ -1,0 +1,44 @@
+
+Changes in 3.0.1 .01    (25 dec 2026)
+====================
+
+* Fixed: The position of the information panel (View | Editor Info) is incorrect when EditorInfoPanelTop=0 (INI option) [#1042]
+
+* Fixed: The editor's default values are ignored (settings revert to Tahoma 10) [#1039]
+
+* Fixed: Possible exception when opening a modal window while the focus is on the tags field in the information bar
+  This could occur, for example, when entering the tags field in the bottom bar, clicking the "..." button to view panel
+  options, and subsequently placing the focus back into the tags field.
+
+- - - -
+* Fixed: Keynote NF can't detect the WordWeb [#1016]
+  Now can be used in x86 and x64 KeyNote versions (x64 with limitations)
+  Adapted FreeWordWeb.pas unit to work with Delphi CE 12 (and Delphi 2009+).
+  With the x86 version of KeyNote (32-bit), the file WWEB32.DLL is still used, although now calling a unicode version
+  of ShowModalWordWeb (ShowModalWordWebW), available from WordWeb version 6+.
+
+  (*)
+  That DLL is 32-bit and cannot be used with KeyNote x64. So a different approach is used, base in WordWeb documentation:
+    Show from the system tray (requires WordWeb version 2.2 or higher)
+    --------
+    Send the wm_WordWebShowAtom message to the tray window, which is called “WordWeb Tray Icon”. WParam should be a global atom
+    containing the word to look up. LParam should be the handle to the main window of the calling program if you want to enable
+    word replacement, otherwise zero. WordWeb will delete the atom, do not delete it from your code.
+    
+    If the Copy/Replace button is clicked, and LParam<>0, the LParam window is sent the wm_WordWebShowAtom message (with LParam
+    being the atom containing the replacement word). WordWeb will delete the atom, do not delete it from your code.
+    ...
+    You then also need to write a message handler for the Self.Handle window to process the wm_WordWebShowAtom message and replace
+    the lookup word with ReplaceWord obtained from GlobalGetAtomName(WParam, ReplaceWord, 255).
+
+  But contrary to what the WordWeb documentation states, when accessing it via a message to the taskbar window,
+  it does not provide a "Replace" button (as it does when using the WWEB32.DLL library); instead, it offers a "Copy" button,
+  which sends the content to the clipboard.
+
+- - - -
+* Changed location of keynote.log (when -debug option is used), to avoid the need to grant modification permissions
+  By default, it will be located in the Profiles\Default folder. If that folder does not exist, it will be placed in the
+  same folder as the .exe file. If an .INI file is passed as a parameter, it will be located wherever that file is found
+  (typically in a specific folder within Profiles).
+  As long as the .log file is located within the Profiles folder, no special access permissions are required, since the
+  application already can create or modify files in that folder —unlike in the folder where keynote.exe is located.
