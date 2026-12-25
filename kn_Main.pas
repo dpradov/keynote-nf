@@ -1610,6 +1610,9 @@ uses
    knt.ui.noteEntries,
    knt.App,
    knt.RS
+{$IFDEF WIN64}
+   ,FreeWordWeb
+{$ENDIF}
    {$IFNDEF EXCLUDEEMAIL}
    ,kn_SendMail,
    {$ENDIF}
@@ -2802,15 +2805,30 @@ end; // WMQueryEndSession
 
 procedure TForm_Main.WndProc( var M : TMessage );
 begin
-  if M.Msg = _KNT_WINMSG_ID then
-  begin
+  if M.Msg = _KNT_WINMSG_ID then begin
     case M.WParam of
       KNT_MSG_PLUGIN_SHUTDOWN : begin
         // resident plugin shuts down and has notified us about it
         UnloadResidentPlugin( M.LParam );
       end;
     end;
-  end;
+  end
+{$IFDEF WIN64}
+{
+{ // Commented because, contrary to what the WordWeb documentation states, when accessing it via a message to the taskbar window,
+  // it does not provide a "Replace" button (as it does when using the WWEB32.DLL library); instead, it offers a "Copy" button,
+  // which sends the content to the clipboard.
+
+  else
+  if (M.Msg = WM_WordWebShowAtom) then begin
+     if (ActiveEditor <> nil) then
+        ActiveEditor.WordWebProcessResponse(M);
+     exit;
+  end
+}
+{$ENDIF}
+  ;
+
   inherited WndProc( M );
 end; // WndProc
 

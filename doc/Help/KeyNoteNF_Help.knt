@@ -1017,8 +1017,8 @@ The resource panel contains several tabs which group some different features: "F
 %*
 GI=13
 ND=Definitions
-LM=0812261944
-SS=1275
+LM=2412261748
+SS=741
 %.
 %:
 {\rtf1\ansi\ansicpg1252\deff0\nouicompat{\fonttbl{\f0\fnil\fcharset0 Tahoma;}{\f1\fnil\fcharset238 Tahoma;}{\f2\fnil\fcharset2 Symbol;}}
@@ -1028,7 +1028,7 @@ SS=1275
 \cf1\b\f1\fs36\lang1045 Definitions\cf0\b0\f0\lang1033\par
 \fs20\par
 
-\pard\li360\v\'11I104\'12\v0{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:104,163,101"}}{\fldrslt {104_Clipb_03ene.png}}}}\par
+\pard\li360\v\'11I104\'12\v0\lang3082{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:104,163,101"}}{\fldrslt {104_Clipb_03ene.png}}}}\lang1033\par
 
 \pard\par
 See also:\par
@@ -1040,13 +1040,13 @@ See also:\par
 
 \pard\fs20 In KeyNote, a folder appears as a tabbed window, with the name and icon for the folder on the tab. Every folder can cointain multiple notes, represented as nodes in a tree panel.\par
 \par
-You will find the \b tree panel\b0  in the left-hand side by default, and the normal editor on the right-hand side. The Tree panel looks and behaves similarly to the tree in Windows Explorer, and can also be hidden. Each item of this tree is a \b node\b0  (or tree-node), vinculated to a single \b note\b0 .\par
+You will find the \b tree panel\b0  in the left-hand side by default, and the normal editor on the right-hand side. The Tree panel looks and behaves similarly to the tree in Windows Explorer, and can also be hidden. Each item of this tree is a \b node\b0  (or tree-node), linked to a single \b note\b0 .\par
 \par
  \par
 
 \pard\sa120\b\fs22 Note and "node" (tree node)\b0\par
 
-\pard\fs20 Any node in a folders's tree is vinculated to a note, consisting of one or more RTF or TXT documents, referred to as \b entries\b0 . You can store text, graphics, and more at any entry. In the screenshot, the "To Do" folder has 3 nodes. \par
+\pard\fs20 Any node in a folders's tree is linked to a note, consisting of one or more RTF or TXT documents, referred to as \b entries\b0 . You can store text, graphics, and more at any entry. In the screenshot, the "To Do" folder has 3 nodes. \par
 See also {\ul{\field{\*\fldinst{HYPERLINK "file:///<125|0|0"}}{\fldrslt{Entries in a note}}}}\f0\fs20\par
 \par
 Each note can appear in any number of folders in the form of nodes, thus being visible in their corresponding trees. Besides the content, other information that belongs to the note is:\par
@@ -1067,21 +1067,21 @@ Each note can appear in any number of folders in the form of nodes, thus being v
 
 \pard\sa100\fs20 A node in the same branch that is at the same level as another node. A and D are siblings, as are B and C :\par
 
-\pard\v\'11I105\'12\v0{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:105,147,102"}}{\fldrslt {105_Clipb_03ene.png}}}}\par
+\pard\v\'11I105\'12\v0\lang3082{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:105,147,102"}}{\fldrslt {105_Clipb_03ene.png}}}}\lang1033\par
 \par
 
 \pard\sa120\b\fs22 Child node\par
 
 \pard\sa100\b0\fs20 A node that descends from another node.\par
 
-\pard\v\'11I106\'12\v0{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:106,149,46"}}{\fldrslt {106_Clipb_03ene.png}}}}\par
+\pard\v\'11I106\'12\v0\lang3082{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:106,149,46"}}{\fldrslt {106_Clipb_03ene.png}}}}\lang1033\par
 \par
 
 \pard\sa120\b\fs22 Virtual Node\par
 
 \pard\b0\fs20 A node that is linked to an external text or RTF file. {\ul{\field{\*\fldinst{HYPERLINK "file:///<28|0|0"}}{\fldrslt{More info}}}}\f0\fs20\par
 \par
-\v\'11I196\'12\v0{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:196,123,72"}}{\fldrslt {196_Clipb_24nov.png}}}}\par
+\v\'11I196\'12\v0\lang3082{\cf0\b0\highlight0\ul{\field{\*\fldinst{HYPERLINK "img:196,123,72"}}{\fldrslt {196_Clipb_24nov.png}}}}\lang1033\par
 \par
 \par
 
@@ -4897,8 +4897,8 @@ There is no such "one architecture fits all" nor "one framework fits all" soluti
 %*
 GI=38
 ND=Hyperlinks in KeyNote
-LM=0712262026
-SS=813
+LM=2412261750
+SS=17442
 %.
 %:
 {\rtf1\ansi\ansicpg1252\deff0\nouicompat{\fonttbl{\f0\fnil\fcharset0 Tahoma;}{\f1\fnil\fcharset238 Tahoma;}{\f2\fnil Tahoma;}{\f3\froman\fcharset0 Tahoma;}{\f4\fnil\fcharset2 Symbol;}}
@@ -5254,7 +5254,7 @@ As a special kind of link, inserting a KeyNote link requires two steps: marking 
 
 \pard\sb60 Notes:\par
 
-\pard{\pntext\f4\'B7\tab}{\*\pn\pnlvlblt\pnf4\pnindent0{\pntxtb\'B7}}\fi-360\li360\ul KNT Links will be \b vinculated to markers\b0  by default, not only to caret position.\ulnone\par
+\pard{\pntext\f4\'B7\tab}{\*\pn\pnlvlblt\pnf4\pnindent0{\pntxtb\'B7}}\fi-360\li360\ul KNT Links will be \b tied to markers\b0  by default, rather than just to the caret position.\ulnone\par
 
 \pard\li360 Until version 1.8.0, KNT links only included, in addition to the folder and note (node), the caret position. If the note was edited, the absolute position we were pointing to, could have changed and therefore our link would no longer point to the intended position.\par
 
@@ -18678,7 +18678,7 @@ See {{\cf0\ul{\field{\*\fldinst{HYPERLINK "file:///<123|2308|0|2"}}{\fldrslt{How
 GI=125
 ND=Entries in a note
 LM=1312262126
-SS=1877
+SS=2217
 %.
 DC=0712262043
 %:

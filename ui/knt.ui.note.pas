@@ -159,6 +159,7 @@ type
  public
     procedure NEntriesUIEditorEnter(Sender: TObject);
     function GetSelectedNEntriesUI (Editor: TKntRichEdit): TObject;
+    property SelectedNEntriesUI: TKntNoteEntriesUI read FSelectedNEntriesUI;
     function GetNEntriesUITargetForJump(LocationObj: TObject): TObject;
     procedure GetPanelConfigOrderForFindSearch(NNode: TNoteNode; NEntry: TNoteEntry; TagsIncl: TNoteTagArray; var DescendingOrder: boolean);
     function GetPanelConfigForFindSelection(NNodeUIConfig: TNNodeUIConfiguration; NEntry: TNoteEntry; TagsIncl: TNoteTagArray = nil): TPanelConfiguration;
@@ -714,8 +715,9 @@ procedure TKntNoteUI.FixPossibleProblemWith0HeigthPanels;
 var
   Pnl: TNEntriesPanel;
   Panel: TPanel;
-  Fixed, TreeWasFocused, BottomPanel: boolean;
+  Fixed, TreeWasFocused, EdgePanel: boolean;
   NEntriesUI, FocusedNEntriesUI: TKntNoteEntriesUI;
+  DoCheck: boolean;
 begin
    TreeWasFocused:= ActiveTreeUI.Focused;
    FocusedNEntriesUI:= FSelectedNEntriesUI;
@@ -724,10 +726,16 @@ begin
    for Pnl := Low(TNEntriesPanel) to High(TNEntriesPanel) do begin
        NEntriesUI:= FNEntriesUI[Pnl];
        Panel:= GetPanel(Pnl);
-       BottomPanel:= Pnl in [pnBL, pnBR];
-       if (NEntriesUI <> nil) and ( (BottomPanel and (Panel.Height > NEntriesUI.pnlEntries.Height))
-                               or (not BottomPanel and (Panel.Height > HEIGHT_REDUCED_TO_HIDDEN)) ) then begin
 
+       DoCheck:= false;
+       if KeyOptions.EditorInfoPanelTop then
+          EdgePanel:= Pnl in [pnTL, pnTR]
+       else
+          EdgePanel:= Pnl in [pnBL, pnBR];
+       DoCheck:= (NEntriesUI <> nil)  and NEntriesUI.OnUse and ( (EdgePanel and (Panel.Height > NEntriesUI.pnlEntries.Height))
+                                                                   or (not EdgePanel and (Panel.Height > HEIGHT_REDUCED_TO_HIDDEN)) );
+
+       if DoCheck then begin
            if (NEntriesUI.txtTags.Top < 0) or (NEntriesUI.txtName.Top < 0) or (NEntriesUI.pnlButtons.Top < 0) then
               NEntriesUI.SetTopInControlsOfInfoPanel;
            NEntriesUI.pnlEntries.Width:= Panel.Width;
@@ -1086,6 +1094,9 @@ begin
       FNEntriesUI[Panel]:= TKntNoteEntriesUI.Create(pnl, Self );
       SetUpEditor(FNEntriesUI[Panel].Editor, Folder.ZoomGoal);
       FNEntriesUI[Panel].Parent:= pnl;
+      // We call UpdateEditor after having set the Parent property of the assigned TKntNoteEntriesUI object
+      // as indicated in comment *1 in TKntNoteEntriesUI.Create
+      UpdateEditor (FNEntriesUI[Panel].Editor, FKntFolder, true); // do this BEFORE placing RTF text in editor
    end;
 
    Result:= FNEntriesUI[Panel];

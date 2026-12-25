@@ -415,6 +415,9 @@ end;
 
 procedure TTagMng.StartTxtTagIntrod(TagEdit: TEdit);
 begin
+   if assigned(FOldTxtTagsWndProc) then
+      CancelTxtTagIntrod;
+
    txtTags:= TagEdit;
    ActiveFile.NoteTagsTemporalAdded.Clear;
 
@@ -467,9 +470,8 @@ end;
 
 procedure TTagMng.CancelTxtTagIntrod;
 begin
-   txtTags:= nil;
-   if cTagSelector <> nil then
-      cTagSelector.CloseTagSelector(true);
+   EndedTxtTagIntrod(true);
+   FOldTxtTagsWndProc:= nil;
 end;
 
 

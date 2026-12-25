@@ -434,6 +434,10 @@ begin
           myNoteUI.pnlBR.Visible:= false;
           myNoteUI.pnlLeft.Visible:= false;
 
+          // We call UpdateEditor after having set the Parent property of the assigned TKntNoteEntriesUI object
+          // as well as that of the TKntNoteUI object itself, as indicated in comment *1 in TKntNoteEntriesUI.Create
+          UpdateEditor (myNoteUI.Editor, myFolder, true); // do this BEFORE placing RTF text in editor
+
           aFolder.NoteUI := myNoteUI;
           myTab.PrimaryObject := aFolder;
 
