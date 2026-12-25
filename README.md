@@ -1,6 +1,6 @@
 <p align="right"><sup>Thanks for using KeyNote NF. You can show your appreciation and support future development by <a href="#donations">donating!</a></sup>
 <br/>	
-<sup>Latest version: <b>KeyNote NF 3.0.0</b> <a href = "#whats-new-in-keynote-nf-30">What's new</a></sup>
+<sup>Latest version: <b>KeyNote NF 3.0.1</b> <a href = "#whats-new-in-keynote-nf-30">What's new</a></sup>
 </p>
 
 
