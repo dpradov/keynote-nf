@@ -282,6 +282,7 @@ type
 
     procedure RunSpellchecker;
     procedure WordWebLookup;
+    // procedure WordWebProcessResponse(var M : TMessage);    // See comment with the implementation
 
     procedure CommitAddedTags;
     procedure CheckSelectingRegisteredTag(TypingBack: boolean = false);
@@ -7835,6 +7836,7 @@ begin
     try
       WordWeb.CloseOnCopy := true;
       WordWeb.LookupWord := myWord;
+      WordWeb.ReplyWnd:= Form_Main.Handle;
 
       if WordWeb.Execute then
         newWord := WordWeb.ReturnWord
@@ -7842,7 +7844,7 @@ begin
         newWord := '';
 
       if (( newWord <> '' ) and ( newWord <> myWord )) then
-         SelText := newWord + #32;
+         SelText := newWord;
 
     except
       On E : Exception do begin
@@ -7858,6 +7860,31 @@ begin
   end;
 
 end; // WordWebLookup
+
+
+{$IFDEF WIN64}
+{ // Commented because, contrary to what the WordWeb documentation states, when accessing it via a message to the taskbar window,
+  // it does not provide a "Replace" button (as it does when using the WWEB32.DLL library); instead, it offers a "Copy" button,
+  // which sends the content to the clipboard.
+
+procedure TKntRichEdit.WordWebProcessResponse(var M : TMessage);
+var
+  A: ATOM;
+  Buf: array[0..255] of Char;
+  Str: String;
+begin
+   if WM_WordWebShowAtom = 0 then exit;
+
+   A := M.LParam;
+   if A = 0 then A := M.WParam;
+   if GlobalGetAtomName(A, Buf, Length(Buf)) > 0 then begin
+      Str:= String(PChar(@Buf[0]));
+      ActiveEditor.SelText:= Str;
+   end;
+end;
+}
+{$ENDIF}
+
 
 
 procedure TKntRichEdit.CheckSelectingRegisteredTag(TypingBack: boolean = false);
