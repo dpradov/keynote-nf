@@ -23,7 +23,7 @@ Translator=xbeta (http://xbeta.info)
 RTL=0
 
 [Russian]
-Comment=Русский перевод интерфейса для версии 2.1.5.1
+Comment=v3.0.0.1
 Name=Русский
 LangFile=Keynote.russian.lng
 TipFile=Keynote.russian.tip
